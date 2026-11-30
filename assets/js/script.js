@@ -642,8 +642,9 @@ bindAccordions();
 })();
 
 /* =========================================================
- * FAVICON: letra "A" desenhada com a mesma fonte e cor do logo
- * (o arquivo favicon.svg é só a versão provisória)
+ * FAVICON: monograma "RC" com a mesma fonte e cor do logo.
+ * O R fica levemente por cima do C (da esquerda para a direita),
+ * separado por um contorno branco. favicon.svg / PNGs são a versão em arquivo.
  * ========================================================= */
 (function faviconDoLogo() {
   const logo = $('.brand-logo');
@@ -653,34 +654,47 @@ bindAccordions();
   const familia = css.fontFamily;
   const peso = css.fontWeight;
   const cor = css.color;
+  const SOBREPOE = 0.36;                     // quanto do R entra sobre o C (fração da largura do R)
+
+  // desenha o monograma num quadrado de "lado" px; fundo opcional (ícones do celular)
+  const monograma = (lado, fundo) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = lado;
+    const ctx = c.getContext('2d');
+    if (fundo) { ctx.fillStyle = fundo; ctx.fillRect(0, 0, lado, lado); }
+    const u = lado / 128;                    // medidas pensadas para 128 px
+    const caixa = (fundo ? 96 : 116) * u;
+    let tam = 124 * u;
+    const medir = () => {
+      ctx.font = `${peso} ${tam}px ${familia}`;
+      const r = ctx.measureText('R'), k = ctx.measureText('C');
+      const wr = r.actualBoundingBoxLeft + r.actualBoundingBoxRight;
+      const wc = k.actualBoundingBoxLeft + k.actualBoundingBoxRight;
+      const asc = Math.max(r.actualBoundingBoxAscent, k.actualBoundingBoxAscent);
+      const desc = Math.max(r.actualBoundingBoxDescent, k.actualBoundingBoxDescent);
+      return { r, k, wr, wc, asc, desc, larg: wr + wc - wr * SOBREPOE, alt: asc + desc };
+    };
+    let m = medir();
+    tam *= Math.min(caixa / m.larg, caixa / m.alt);   // ocupa o ícone sem cortar
+    m = medir();
+    const x0 = (lado - m.larg) / 2, y = (lado + m.asc - m.desc) / 2;
+    const xR = x0 + m.r.actualBoundingBoxLeft;
+    const xC = x0 + m.wr * (1 - SOBREPOE) + m.k.actualBoundingBoxLeft;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = fundo || '#ffffff';
+    ctx.fillStyle = cor;
+    // C primeiro, depois o R por cima; o contorno separa as letras onde se cruzam
+    ctx.lineWidth = 10 * u; ctx.strokeText('C', xC, y); ctx.fillText('C', xC, y);
+    ctx.lineWidth = 8 * u;  ctx.strokeText('R', xR, y); ctx.fillText('R', xR, y);
+    return c;
+  };
+  window.risaccaMonograma = monograma;       // usado também para gerar os ícones em arquivo
 
   const desenhar = () => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = cor;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    let tam = 124;
-    ctx.font = `${peso} ${tam}px ${familia}`;
-    // ajusta o tamanho para a letra ocupar o ícone sem cortar
-    const m = ctx.measureText('A');
-    const alt = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-    const larg = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-    tam = tam * Math.min(108 / alt, 108 / larg);   // folga para o contorno caber
-    ctx.font = `${peso} ${tam}px ${familia}`;
-    const m2 = ctx.measureText('A');
-    const y = 64 + (m2.actualBoundingBoxAscent - m2.actualBoundingBoxDescent) / 2;
-    const x = 64 + (m2.actualBoundingBoxLeft - m2.actualBoundingBoxRight) / 2;
-    // contorno branco por fora da letra
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 10;
-    ctx.lineJoin = 'round';
-    ctx.strokeText('A', x, y);
-    ctx.fillText('A', x, y);
     link.type = 'image/png';
-    link.href = c.toDataURL('image/png');
+    link.href = monograma(128).toDataURL('image/png');
   };
-
-  document.fonts.load(`${peso} 64px ${familia}`, 'A').then(desenhar, desenhar);
+  document.fonts.load(`${peso} 64px ${familia}`, 'RC').then(desenhar, desenhar);
 })();
