@@ -683,8 +683,18 @@
     const p = byId(id) || produto || window.PRODUTOS[0];
     escolher(p.id);
     $('[data-cv-nome]', convite).textContent = p.nome;
-    $('[data-cv-img]', convite).src = imagemOculos(p, false);
-    listaReais().then(set => { if (set.has(p.id)) $('[data-cv-img]', convite).src = imagemOculos(p, true); });
+    // a imagem só aparece quando a certa (foto real ou, sem ela, a ilustração) terminar de carregar:
+    // antes, a ilustração aparecia primeiro e era trocada pela foto logo depois
+    const cvImg = $('[data-cv-img]', convite);
+    cvImg.style.visibility = 'hidden';
+    cvImg.removeAttribute('src');
+    const pedidoCv = (abrir.n = (abrir.n || 0) + 1);
+    listaReais().then(set => {
+      if (pedidoCv !== abrir.n) return;            // a pessoa já abriu outro modelo
+      cvImg.onload = () => { cvImg.style.visibility = ''; };
+      cvImg.onerror = () => { cvImg.onerror = null; cvImg.src = imagemOculos(p, false); };
+      cvImg.src = imagemOculos(p, set.has(p.id));
+    });
     convite.hidden = false;
     document.body.classList.add('no-scroll');
     if (window.azzurraEvento) window.azzurraEvento('provador_convite', { item_id: p.id });
