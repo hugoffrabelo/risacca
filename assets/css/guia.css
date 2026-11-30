@@ -3,12 +3,12 @@
  * (usa as variáveis e fontes de style-prefix.css e store.css)
  * ========================================================= */
 
-.pagina-guia { background: #ffffff; color: #3a3a4a; }
+.pagina-guia { background: var(--fundo, #fbf8f3); color: #3a3a4a; }
 
 /* topo */
 .guia-topo {
   border-bottom: 1px solid var(--cultured);
-  background: #ffffff;
+  background: var(--fundo, #fbf8f3);
   position: sticky;
   top: 0;
   z-index: 5;
