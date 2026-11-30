@@ -30,7 +30,7 @@
 
 window.LOJA = {
   nome: 'Risacca',
-  siteUrl: 'https://hugoffrabelo.github.io/azzurra-oculos/',   // troque pelo seu domínio quando tiver um
+  siteUrl: 'https://hugoffrabelo.github.io/risacca/',   // troque pelo seu domínio quando tiver um
   whatsapp: '5500000000000',      // DDI + DDD + número, só dígitos. Troque pelo seu!
   instagram: 'https://instagram.com/',
   freteGratisAcima: 199,
