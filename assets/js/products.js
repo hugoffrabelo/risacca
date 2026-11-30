@@ -8,7 +8,6 @@
  *
  * Produto:
  *   id          identificador único (sem espaços)
- *   linha       essencial | classica | signature | sport (define o kit oferecido; ver KITS no fim)
  *   nome        nome exibido
  *   formato     aviador | wayfarer | redondo | gatinho | quadrado | hexagonal | oversized | esportivo
  *   publico     masculino | feminino | unissex
@@ -43,114 +42,113 @@ window.LOJA = {
 
 window.PRODUTOS = [
   {
-    id: 'aviador-classic-dourado', linha: 'signature', nome: 'Aviador Classic Dourado', formato: 'aviador', publico: 'unissex',
-    lente: 'Polarizada', preco: 189.9, precoAntigo: 249.9, estoque: 40, vendidos: 132, avaliacao: 4.8,
+    id: 'aviador-classic-dourado', nome: 'Aviador Classic Dourado', formato: 'aviador', publico: 'unissex',
+    lente: 'Polarizada', preco: 149.9, estoque: 40, vendidos: 132, avaliacao: 4.8,
     selo: 'promo', descricao: 'Armação metálica leve com ponte dupla e lente G15 polarizada. O clássico que combina com tudo.',
     armacao: '#c9a24a', corLente: '#3c4b3a'
   },
   {
-    id: 'aviador-prata-espelhado', linha: 'signature', nome: 'Aviador Prata Espelhado', formato: 'aviador', publico: 'masculino',
-    lente: 'Espelhada', preco: 199.9, estoque: 25, vendidos: 61, avaliacao: 4.6, novo: true, selo: 'novo',
+    id: 'aviador-prata-espelhado', nome: 'Aviador Prata Espelhado', formato: 'aviador', publico: 'masculino',
+    lente: 'Espelhada', preco: 149.9, estoque: 25, vendidos: 61, avaliacao: 4.6, novo: true, selo: 'novo',
     descricao: 'Metal prateado com lente espelhada azul. Proteção UV400.',
     armacao: '#b8b8b8', corLente: '#2b6bd6', espelhado: true
   },
   {
-    id: 'wayfarer-preto-fosco', linha: 'classica', nome: 'Wayfarer Preto Fosco', formato: 'wayfarer', publico: 'unissex',
-    lente: 'Polarizada', preco: 159.9, precoAntigo: 199.9, estoque: 60, vendidos: 210, avaliacao: 4.9,
+    id: 'wayfarer-preto-fosco', nome: 'Wayfarer Preto Fosco', formato: 'wayfarer', publico: 'unissex',
+    lente: 'Polarizada', preco: 149.9, estoque: 60, vendidos: 210, avaliacao: 4.9,
     descricao: 'Acetato preto fosco, lente polarizada cinza. O mais vendido da loja.',
     armacao: '#1d1d1f', corLente: '#2b2b2b'
   },
   {
-    id: 'wayfarer-tartaruga', linha: 'classica', nome: 'Wayfarer Tartaruga', formato: 'wayfarer', publico: 'unissex',
-    lente: 'Degradê', preco: 169.9, estoque: 30, vendidos: 88, avaliacao: 4.7,
+    id: 'wayfarer-tartaruga', nome: 'Wayfarer Tartaruga', formato: 'wayfarer', publico: 'unissex',
+    lente: 'Degradê', preco: 149.9, estoque: 30, vendidos: 88, avaliacao: 4.7,
     descricao: 'Armação tartaruga com lente marrom degradê. Elegante para o dia a dia.',
     armacao: '#6b3f1d', corLente: '#5a3a22'
   },
   {
-    id: 'redondo-retro-preto', linha: 'essencial', nome: 'Redondo Retrô Preto', formato: 'redondo', publico: 'unissex',
-    lente: 'UV400', preco: 139.9, estoque: 35, vendidos: 74, avaliacao: 4.5, novo: true, selo: 'novo',
+    id: 'redondo-retro-preto', nome: 'Redondo Retrô Preto', formato: 'redondo', publico: 'unissex',
+    lente: 'UV400', preco: 149.9, estoque: 35, vendidos: 74, avaliacao: 4.5, novo: true, selo: 'novo',
     descricao: 'Inspirado nos anos 60, armação fina em metal e lentes redondas.',
     armacao: '#222222', corLente: '#3a3a3a'
   },
   {
-    id: 'redondo-marrom', linha: 'essencial', nome: 'Redondo Lente Marrom', formato: 'redondo', publico: 'feminino',
-    lente: 'Degradê', preco: 149.9, precoAntigo: 179.9, estoque: 18, vendidos: 40, avaliacao: 4.4,
+    id: 'redondo-marrom', nome: 'Redondo Lente Marrom', formato: 'redondo', publico: 'feminino',
+    lente: 'Degradê', preco: 149.9, estoque: 18, vendidos: 40, avaliacao: 4.4,
     descricao: 'Metal dourado com lente marrom degradê, delicado e atemporal.',
     armacao: '#b8933f', corLente: '#6b4a2b'
   },
   {
-    id: 'cat-eye-bordo', linha: 'signature', nome: 'Gatinho Bordô', formato: 'gatinho', publico: 'feminino',
-    lente: 'Degradê', preco: 179.9, precoAntigo: 229.9, estoque: 22, vendidos: 97, avaliacao: 4.8, selo: 'promo',
+    id: 'cat-eye-bordo', nome: 'Gatinho Bordô', formato: 'gatinho', publico: 'feminino',
+    lente: 'Degradê', preco: 149.9, estoque: 22, vendidos: 97, avaliacao: 4.8, selo: 'promo',
     descricao: 'Formato gatinho com acetato bordô e lente degradê. Puro charme.',
     armacao: '#7a2e3a', corLente: '#4a2a2a'
   },
   {
-    id: 'cat-eye-branco', linha: 'classica', nome: 'Gatinho Off-White', formato: 'gatinho', publico: 'feminino',
-    lente: 'UV400', preco: 169.9, estoque: 15, vendidos: 33, avaliacao: 4.6, novo: true, selo: 'novo',
+    id: 'cat-eye-branco', nome: 'Gatinho Off-White', formato: 'gatinho', publico: 'feminino',
+    lente: 'UV400', preco: 149.9, estoque: 15, vendidos: 33, avaliacao: 4.6, novo: true, selo: 'novo',
     descricao: 'Armação off-white com lente cinza escura. Ótimo para o verão.',
     armacao: '#ece6da', corLente: '#333333'
   },
   {
-    id: 'quadrado-preto', linha: 'classica', nome: 'Quadrado Urbano Preto', formato: 'quadrado', publico: 'masculino',
-    lente: 'Polarizada', preco: 159.9, estoque: 45, vendidos: 120, avaliacao: 4.7,
+    id: 'quadrado-preto', nome: 'Quadrado Urbano Preto', formato: 'quadrado', publico: 'masculino',
+    lente: 'Polarizada', preco: 149.9, estoque: 45, vendidos: 120, avaliacao: 4.7,
     descricao: 'Linhas retas e acetato robusto. Lente polarizada para dirigir.',
     armacao: '#111111', corLente: '#2a2a2a'
   },
   {
-    id: 'quadrado-cristal', linha: 'classica', nome: 'Quadrado Cristal', formato: 'quadrado', publico: 'unissex',
-    lente: 'Degradê', preco: 149.9, precoAntigo: 189.9, estoque: 20, vendidos: 52, avaliacao: 4.3,
+    id: 'quadrado-cristal', nome: 'Quadrado Cristal', formato: 'quadrado', publico: 'unissex',
+    lente: 'Degradê', preco: 149.9, estoque: 20, vendidos: 52, avaliacao: 4.3,
     descricao: 'Armação transparente com lente verde degradê. Moderno e leve.',
     armacao: '#cfd8dc', corLente: '#2f5a3f'
   },
   {
-    id: 'hexagonal-dourado', linha: 'signature', nome: 'Hexagonal Dourado', formato: 'hexagonal', publico: 'unissex',
-    lente: 'Espelhada', preco: 179.9, estoque: 16, vendidos: 29, avaliacao: 4.5, novo: true, selo: 'novo',
+    id: 'hexagonal-dourado', nome: 'Hexagonal Dourado', formato: 'hexagonal', publico: 'unissex',
+    lente: 'Espelhada', preco: 149.9, estoque: 16, vendidos: 29, avaliacao: 4.5, novo: true, selo: 'novo',
     descricao: 'Metal fino dourado com lente espelhada rosé.',
     armacao: '#c9a24a', corLente: '#c96f7a', espelhado: true
   },
   {
-    id: 'oversized-tartaruga', linha: 'signature', nome: 'Oversized Tartaruga', formato: 'oversized', publico: 'feminino',
-    lente: 'Degradê', preco: 199.9, precoAntigo: 259.9, estoque: 12, vendidos: 64, avaliacao: 4.7,
+    id: 'oversized-tartaruga', nome: 'Oversized Tartaruga', formato: 'oversized', publico: 'feminino',
+    lente: 'Degradê', preco: 149.9, estoque: 12, vendidos: 64, avaliacao: 4.7,
     descricao: 'Lentes grandes, cobertura máxima e muita atitude.',
     armacao: '#5a3825', corLente: '#7a4a2b'
   },
   {
-    id: 'esportivo-azul', linha: 'sport', nome: 'Esportivo Azul Espelhado', formato: 'esportivo', publico: 'masculino',
-    lente: 'Espelhada', preco: 219.9, estoque: 28, vendidos: 81, avaliacao: 4.6,
+    id: 'esportivo-azul', nome: 'Esportivo Azul Espelhado', formato: 'esportivo', publico: 'masculino',
+    lente: 'Espelhada', preco: 149.9, estoque: 28, vendidos: 81, avaliacao: 4.6,
     descricao: 'Lente única envolvente para corrida, bike e praia.',
     armacao: '#111111', corLente: '#2b6bd6', espelhado: true
   },
   {
-    id: 'esportivo-vermelho', linha: 'sport', nome: 'Esportivo Fire', formato: 'esportivo', publico: 'unissex',
-    lente: 'Espelhada', preco: 209.9, precoAntigo: 239.9, estoque: 10, vendidos: 47, avaliacao: 4.4, selo: 'promo',
+    id: 'esportivo-vermelho', nome: 'Esportivo Fire', formato: 'esportivo', publico: 'unissex',
+    lente: 'Espelhada', preco: 149.9, estoque: 10, vendidos: 47, avaliacao: 4.4, selo: 'promo',
     descricao: 'Lente espelhada vermelha e armação leve em nylon.',
     armacao: '#222222', corLente: '#c0392b', espelhado: true
   }
 ];
 
 /*
- * KITS POR LINHA
+ * KITS (a forma de levar o óculos)
  * ------------------------------------------------------------
- * Cada linha tem um kit opcional (o óculos continua à venda sozinho: nada de venda casada).
- *   preco   quanto o kit soma ao preço do óculos
- *   avulso  quanto os itens custariam separados (mostra "economize")
- * Na linha Signature a corrente muda com o formato: pérolas no gatinho e no oversized.
+ * Todos os óculos têm o mesmo preço; o cliente escolhe o kit. O Essencial é o óculos
+ * sozinho com a embalagem padrão (preco 0), então não existe venda casada.
+ *   preco    quanto o kit soma ao preço do óculos
+ *   selo     destaque curto (opcional)
+ *   correntes (só Signature) opções de corrente que o cliente escolhe
  */
-window.KITS = {
-  essencial: { id: 'dia-a-dia', nome: 'Kit Dia a Dia', preco: 39, avulso: 48,
-    itens: ['Cordão de nylon colorido', 'Spray limpa-lentes 25 ml'] },
-  classica: { id: 'classico', nome: 'Kit Clássico', preco: 50, avulso: 68,
-    itens: ['Correntinha de metal (prata ou preta)', 'Spray limpa-lentes 25 ml'] },
-  signature: { id: 'signature', nome: 'Kit Signature', preco: 59, avulso: 78,
-    itens: ['Correntinha dourada', 'Spray limpa-lentes 25 ml', 'Cartão escrito à mão'] },
-  sport: { id: 'sport', nome: 'Kit Sport', preco: 49, avulso: 77,
-    itens: ['Cordão esportivo de silicone', 'Estojo rígido com zíper', 'Spray limpa-lentes 25 ml'] }
-};
-window.kitDoProduto = function (p) {
-  const k = p && window.KITS[p.linha];
-  if (!k) return null;
-  if (k.id === 'signature' && (p.formato === 'gatinho' || p.formato === 'oversized')) {
-    return Object.assign({}, k, { itens: ['Corrente de pérolas'].concat(k.itens.slice(1)) });
-  }
-  return k;
-};
+window.KITS = [
+  { id: 'essencial', nome: 'Essencial', preco: 0,
+    resumo: 'O óculos na embalagem Risacca',
+    itens: ['Caixa preta com a logo dourada', 'Papel de seda azul e branco', 'Estojo', 'Flanela', 'Cartão de agradecimento'] },
+  { id: 'classica', nome: 'Clássica', preco: 50, selo: 'Frete grátis',
+    resumo: 'Porta-óculos de gaveta e spray limpa-lentes',
+    itens: ['Tudo do Essencial', 'Porta-óculos de gaveta no lugar do estojo', 'Spray limpa-lentes 25 ml'] },
+  { id: 'signature', nome: 'Signature', preco: 90, selo: 'Ideal para presente',
+    resumo: 'Corrente, embrulho de presente e cartão escrito à mão',
+    itens: ['Tudo da Clássica', 'Correntinha dourada ou de pérolas', 'Papel de seda com fita e tag', 'Cartão escrito à mão com a sua mensagem'],
+    correntes: { dourada: 'Correntinha dourada', perolas: 'Corrente de pérolas' } },
+  { id: 'sport', nome: 'Sport', preco: 60, selo: 'Praia e esporte',
+    resumo: 'Estojo rígido, cordão esportivo e spray',
+    itens: ['Tudo do Essencial', 'Estojo rígido com zíper', 'Cordão esportivo', 'Spray limpa-lentes 25 ml'] }
+];
+window.kitPorId = function (id) { return window.KITS.find(function (k) { return k.id === id; }) || null; };

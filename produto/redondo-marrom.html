@@ -77,8 +77,8 @@
   <link rel="icon" href="../assets/images/icons/favicon-32.png?v=rc2" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../assets/images/icons/apple-touch-icon.png?v=rc2">
   <link rel="stylesheet" href="../assets/css/style-prefix.css">
-  <link rel="stylesheet" href="../assets/css/store.css?v=kits1">
-  <link rel="stylesheet" href="../assets/css/guia.css?v=kits1">
+  <link rel="stylesheet" href="../assets/css/store.css?v=kits2">
+  <link rel="stylesheet" href="../assets/css/guia.css?v=kits2">
   <link rel="preload" href="../assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -109,9 +109,9 @@
         <p class="artigo-categoria">Redondo · Feminino</p>
         <h1 class="produto-nome">Redondo Lente Marrom</h1>
         <div class="produto-preco">
-          <del>R$ 179,90</del>
+          
           <b>R$ 149,90</b>
-          <span class="produto-off">-17%</span>
+          
         </div>
         <p class="produto-pix">R$ 142,41 no Pix (5% OFF)</p>
         <p class="produto-desc">Metal dourado com lente marrom degradê, delicado e atemporal.</p>
@@ -127,12 +127,25 @@
 
 
         <fieldset class="kit-escolha">
-          <legend>Como você quer levar?</legend>
-          <label class="kit-opcao"><input type="radio" name="kit" value="" checked>
-            <span><b>Só o óculos</b> R$ 149,90</span></label>
-          <label class="kit-opcao"><input type="radio" name="kit" value="dia-a-dia">
-            <span><b>Com o Kit Dia a Dia</b> R$ 188,90 <em>economize R$ 9,00</em>
-            <small>+ Cordão de nylon colorido · Spray limpa-lentes 25 ml</small></span></label>
+          <legend>Escolha o seu kit</legend>
+          <label class="kit-opcao">
+            <input type="radio" name="kit" value="essencial" checked>
+            <span><b>Essencial</b> R$ 149,90
+              <small>O óculos na embalagem Risacca</small>
+            </span></label><label class="kit-opcao">
+            <input type="radio" name="kit" value="classica">
+            <span><b>Clássica</b> R$ 199,90 <em>Frete grátis</em>
+              <small>Porta-óculos de gaveta e spray limpa-lentes</small>
+            </span></label><label class="kit-opcao">
+            <input type="radio" name="kit" value="signature">
+            <span><b>Signature</b> R$ 239,90 <em>Ideal para presente</em>
+              <small>Corrente, embrulho de presente e cartão escrito à mão</small>
+              <span class="kit-correntes"><span class="kit-corrente"><input type="radio" name="corrente" value="dourada" aria-label="Correntinha dourada" checked> Correntinha dourada</span><span class="kit-corrente"><input type="radio" name="corrente" value="perolas" aria-label="Corrente de pérolas"> Corrente de pérolas</span></span>
+            </span></label><label class="kit-opcao">
+            <input type="radio" name="kit" value="sport">
+            <span><b>Sport</b> R$ 209,90 <em>Praia e esporte</em>
+              <small>Estojo rígido, cordão esportivo e spray</small>
+            </span></label>
         </fieldset>
         <div class="produto-acoes">
           <button class="produto-btn" data-adicionar="redondo-marrom" >Adicionar à sacola</button>
@@ -150,25 +163,25 @@
           <img src="../assets/images/products/redondo-retro-preto-1.jpg" alt="Redondo Retrô Preto" loading="lazy" width="400" height="400">
           <span class="artigo-mais-cat">Redondo</span>
           <span class="artigo-mais-nome">Redondo Retrô Preto</span>
-          <span class="produto-rel-preco">R$ 139,90</span>
+          <span class="produto-rel-preco">R$ 149,90</span>
         </a>
         <a href="./cat-eye-bordo.html" class="produto-rel">
           <img src="../assets/images/products/cat-eye-bordo-1.jpg" alt="Gatinho Bordô" loading="lazy" width="400" height="400">
           <span class="artigo-mais-cat">Gatinho</span>
           <span class="artigo-mais-nome">Gatinho Bordô</span>
-          <span class="produto-rel-preco">R$ 179,90</span>
+          <span class="produto-rel-preco">R$ 149,90</span>
         </a>
         <a href="./cat-eye-branco.html" class="produto-rel">
           <img src="../assets/images/products/cat-eye-branco-1.jpg" alt="Gatinho Off-White" loading="lazy" width="400" height="400">
           <span class="artigo-mais-cat">Gatinho</span>
           <span class="artigo-mais-nome">Gatinho Off-White</span>
-          <span class="produto-rel-preco">R$ 169,90</span>
+          <span class="produto-rel-preco">R$ 149,90</span>
         </a>
         <a href="./oversized-tartaruga.html" class="produto-rel">
           <img src="../assets/images/products/oversized-tartaruga-1.jpg" alt="Oversized Tartaruga" loading="lazy" width="400" height="400">
           <span class="artigo-mais-cat">Oversized</span>
           <span class="artigo-mais-nome">Oversized Tartaruga</span>
-          <span class="produto-rel-preco">R$ 199,90</span>
+          <span class="produto-rel-preco">R$ 149,90</span>
         </a>
       </div>
     </section>
@@ -183,6 +196,11 @@
   <script src="../assets/js/consentimento.js?v=20261130c"></script>
   <script>
     document.querySelector('[data-ano]').textContent = new Date().getFullYear();
+    var PRECOS_KIT = {"essencial":0,"classica":50,"signature":90,"sport":60};
+    // escolher a corrente já marca o kit Signature
+    document.querySelectorAll('input[name="corrente"]').forEach(function (r) {
+      r.addEventListener('change', function () { var k = r.closest('.kit-opcao').querySelector('input[name="kit"]'); if (k) k.checked = true; });
+    });
     var itemGA = { item_id: 'redondo-marrom', item_name: "Redondo Lente Marrom", item_brand: "Risacca", item_category: 'Redondo', price: 149.9, quantity: 1 };
     if (window.risaccaEvento) risaccaEvento('view_item', { currency: 'BRL', value: 149.9, items: [itemGA] });
     // "Adicionar à sacola": usa a mesma sacola da loja (salva no navegador) e abre a sacola na página inicial
@@ -190,14 +208,19 @@
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-adicionar');
         var marcado = document.querySelector('input[name="kit"]:checked');
-        var kit = marcado && marcado.value ? marcado.value : null;
+        var kit = marcado && marcado.value && PRECOS_KIT[marcado.value] > 0 ? marcado.value : null;
+        var c = document.querySelector('input[name="corrente"]:checked');
+        var corrente = kit === 'signature' && c ? c.value : null;
         var sacola = [];
         try { sacola = JSON.parse(localStorage.getItem('risacca:sacola')) || []; } catch (e) {}
         if (!Array.isArray(sacola)) sacola = [];
-        var item = sacola.find(function (i) { return i && i.id === id && (i.kit || null) === kit; });
-        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push(kit ? { id: id, qtd: 1, kit: kit } : { id: id, qtd: 1 });
+        var item = sacola.find(function (i) { return i && i.id === id && (i.kit || null) === kit && (i.corrente || null) === corrente; });
+        var novo = { id: id, qtd: 1 };
+        if (kit) novo.kit = kit;
+        if (corrente) novo.corrente = corrente;
+        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push(novo);
         try { localStorage.setItem('risacca:sacola', JSON.stringify(sacola)); } catch (e) {}
-        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: 149.9 + (kit ? 39 : 0), items: [itemGA] });
+        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: 149.9 + (kit ? PRECOS_KIT[kit] : 0), items: [itemGA] });
         setTimeout(function () { location.href = '../index.html?sacola=1'; }, 150);
       });
     });

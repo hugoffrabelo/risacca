@@ -64,7 +64,7 @@
 
   <link rel="stylesheet" href="./assets/css/fonts.css">
   <link rel="stylesheet" href="./assets/css/style-prefix.css">
-  <link rel="stylesheet" href="./assets/css/store.css?v=kits1">
+  <link rel="stylesheet" href="./assets/css/store.css?v=kits2">
 </head>
 
 <body>
@@ -170,7 +170,7 @@
           <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="publico:feminino">Feminino</a></li>
           <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="publico:unissex">Unissex</a></li>
           <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="lente:Polarizada">Polarizados</a></li>
-          <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="oferta:sim">Ofertas</a></li>
+          <li class="menu-category"><a href="#kits" class="menu-title">Kits</a></li>
           <li class="menu-category"><a href="#guia" class="menu-title">Guia</a></li>
         </ul>
       </div>
@@ -219,7 +219,7 @@
         <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="publico:feminino">Feminino</a></li>
         <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="publico:unissex">Unissex</a></li>
         <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="lente:Polarizada">Polarizados</a></li>
-        <li class="menu-category"><a href="#produtos" class="menu-title" data-filter="oferta:sim">Ofertas</a></li>
+        <li class="menu-category"><a href="#kits" class="menu-title">Kits</a></li>
         <li class="menu-category"><a href="#guia" class="menu-title">Guia</a></li>
       </ul>
       <div class="menu-bottom">
@@ -239,11 +239,20 @@
       <div class="container">
         <div class="slider-container has-scrollbar" data-slider>
           <div class="slider-item banner-estilo">
-            <img fetchpriority="high" src="./assets/images/banners/banner-aviador.jpg" alt="Modelo usando óculos aviador dourado com lente verde polarizada à beira-mar" class="banner-img banner-img--foto" width="1376" height="768">
+            <img fetchpriority="high" src="./assets/images/banners/banner-kits.jpg" data-fallback="./assets/images/banners/banner-esportivo.jpg" data-reserva-foto alt="Caixa preta Risacca aberta com papel de seda azul e branco e o porta-óculos com a logo dourada" class="banner-img banner-img--foto" width="1376" height="768">
+            <div class="banner-content banner-content--direita">
+              <p class="banner-subtitle">Todo óculos R$ 149,90</p>
+              <h2 class="banner-title">Você escolhe o <span class="destaque">kit</span></h2>
+              <p class="banner-text">Clássica com <b>frete grátis</b> · Signature para presente</p>
+              <a href="#kits" class="banner-btn">Conhecer os kits</a>
+            </div>
+          </div>
+          <div class="slider-item banner-estilo">
+            <img src="./assets/images/banners/banner-aviador.jpg" alt="Modelo usando óculos aviador dourado com lente verde polarizada à beira-mar" class="banner-img banner-img--foto" width="1376" height="768">
             <div class="banner-content banner-content--direita">
               <p class="banner-subtitle">Clássico absoluto</p>
               <h2 class="banner-title">Aviadores com lente <span class="destaque">polarizada</span></h2>
-              <p class="banner-text">a partir de R$ <b>189</b>,90</p>
+              <p class="banner-text">R$ <b>149</b>,90</p>
               <a href="#produtos" class="banner-btn" data-filter="formato:aviador">Ver aviadores</a>
             </div>
           </div>
@@ -252,17 +261,8 @@
             <div class="banner-content banner-content--direita">
               <p class="banner-subtitle">Coleção feminina</p>
               <h2 class="banner-title"><span class="destaque">Gatinho</span>, oversized e redondos</h2>
-              <p class="banner-text">a partir de R$ <b>149</b>,90</p>
+              <p class="banner-text">R$ <b>149</b>,90</p>
               <a href="#produtos" class="banner-btn" data-filter="publico:feminino">Comprar agora</a>
-            </div>
-          </div>
-          <div class="slider-item banner-estilo">
-            <img src="./assets/images/banners/banner-esportivo.jpg" data-fallback="./assets/images/art/banner-3.svg" alt="Modelo usando óculos esportivo com lente azul espelhada na praia" class="banner-img banner-img--foto" width="1376" height="768">
-            <div class="banner-content banner-content--direita">
-              <p class="banner-subtitle">Ofertas de verão</p>
-              <h2 class="banner-title">Até <span class="destaque">25% OFF</span> em modelos selecionados</h2>
-              <p class="banner-text">e mais <b data-pix-pct>5%</b> no Pix</p>
-              <a href="#produtos" class="banner-btn" data-filter="oferta:sim">Ver ofertas</a>
             </div>
           </div>
         </div>
@@ -274,6 +274,15 @@
     <nav class="marquee" aria-label="Formatos de óculos">
       <div class="marquee-track" data-category-bar></div>
     </nav>
+
+    <!-- KITS (gerados a partir de KITS em products.js) -->
+    <section class="kits" id="kits" aria-labelledby="kits-titulo">
+      <div class="container">
+        <p class="kits-sub">Todo óculos por <b data-preco-unico>R$ 149,90</b></p>
+        <h2 class="kits-titulo" id="kits-titulo">Escolha o seu kit</h2>
+        <div class="kits-grade" data-kits></div>
+      </div>
+    </section>
 
     <!-- PRODUTOS -->
     <div class="product-container">
@@ -470,7 +479,7 @@
         <ul class="footer-nav-list">
           <li class="footer-nav-item"><h2 class="nav-title">Loja</h2></li>
           <li class="footer-nav-item"><a href="#produtos" class="footer-nav-link" data-filter="novo:sim">Lançamentos</a></li>
-          <li class="footer-nav-item"><a href="#produtos" class="footer-nav-link" data-filter="oferta:sim">Ofertas</a></li>
+          <li class="footer-nav-item"><a href="#kits" class="footer-nav-link">Kits</a></li>
           <li class="footer-nav-item"><a href="#produtos" class="footer-nav-link" data-filter="lente:Polarizada">Polarizados</a></li>
           <li class="footer-nav-item"><a href="#guia" class="footer-nav-link">Guia</a></li>
         </ul>
@@ -541,9 +550,9 @@
 
   <script src="./assets/js/consentimento.js?v=20261130c"></script>
   <script src="./assets/js/glasses-art.js"></script>
-  <script src="./assets/js/products.js?v=kits1"></script>
-  <script src="./assets/js/script.js?v=kits1"></script>
-  <script src="./assets/js/carrossel.js"></script>
+  <script src="./assets/js/products.js?v=kits2"></script>
+  <script src="./assets/js/script.js?v=kits2"></script>
+  <script src="./assets/js/carrossel.js?v=kits2"></script>
   <script src="./assets/js/provador.js?v=20261130b"></script>
 
   <script type="module" src="./assets/vendor/ionicons/ionicons.esm.js"></script>

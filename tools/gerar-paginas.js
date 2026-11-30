@@ -11,7 +11,7 @@ const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(raiz, 'assets/js/products.js'), 'utf8'), ctx);
 const LOJA = ctx.window.LOJA;
 const PRODUTOS = ctx.window.PRODUTOS;
-const kitDe = p => (ctx.window.kitDoProduto ? ctx.window.kitDoProduto(p) : null);
+const KITS = ctx.window.KITS || [];
 const SITE = LOJA.siteUrl.replace(/\/?$/, '/');
 
 const FORMATOS = {
@@ -67,17 +67,19 @@ function pagina(p) {
     ]
   };
 
-  const kit = p.estoque > 0 ? kitDe(p) : null;
-  // escolha "Só o óculos" / "Com o kit" (o óculos sozinho vem marcado: o kit é opcional)
-  const escolhaKit = !kit ? '' : `
+  // escolha do kit (o Essencial vem marcado: os outros são opcionais)
+  const escolhaKit = !(p.estoque > 0 && KITS.length) ? '' : `
         <fieldset class="kit-escolha">
-          <legend>Como você quer levar?</legend>
-          <label class="kit-opcao"><input type="radio" name="kit" value="" checked>
-            <span><b>Só o óculos</b> ${brl(p.preco)}</span></label>
-          <label class="kit-opcao"><input type="radio" name="kit" value="${kit.id}">
-            <span><b>Com o ${esc(kit.nome)}</b> ${brl(p.preco + kit.preco)} <em>economize ${brl(kit.avulso - kit.preco)}</em>
-            <small>+ ${kit.itens.map(esc).join(' · ')}</small></span></label>
+          <legend>Escolha o seu kit</legend>
+          ${KITS.map((k, n) => `<label class="kit-opcao">
+            <input type="radio" name="kit" value="${k.id}"${n === 0 ? ' checked' : ''}>
+            <span><b>${esc(k.nome)}</b> ${brl(p.preco + k.preco)}${k.selo ? ` <em>${esc(k.selo)}</em>` : ''}
+              <small>${esc(k.resumo)}</small>${k.correntes ? `
+              <span class="kit-correntes">${Object.entries(k.correntes).map(([v, t], c) =>
+                `<span class="kit-corrente"><input type="radio" name="corrente" value="${v}" aria-label="${esc(t)}"${c === 0 ? ' checked' : ''}> ${esc(t)}</span>`).join('')}</span>` : ''}
+            </span></label>`).join('')}
         </fieldset>`;
+  const precosKit = JSON.stringify(Object.fromEntries(KITS.map(k => [k.id, k.preco])));
   const msgWhats = encodeURIComponent(`Olá! Tenho interesse no ${p.nome} (${brl(p.preco)}). Ainda está disponível?`);
 
   return `<!DOCTYPE html>
@@ -108,8 +110,8 @@ ${JSON.stringify(ld, null, 2).replace(/^/gm, '  ')}
   <link rel="icon" href="../assets/images/icons/favicon-32.png?v=rc2" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../assets/images/icons/apple-touch-icon.png?v=rc2">
   <link rel="stylesheet" href="../assets/css/style-prefix.css">
-  <link rel="stylesheet" href="../assets/css/store.css?v=kits1">
-  <link rel="stylesheet" href="../assets/css/guia.css?v=kits1">
+  <link rel="stylesheet" href="../assets/css/store.css?v=kits2">
+  <link rel="stylesheet" href="../assets/css/guia.css?v=kits2">
   <link rel="preload" href="../assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -188,6 +190,11 @@ ${escolhaKit}
   <script src="../assets/js/consentimento.js?v=20261130c"></script>
   <script>
     document.querySelector('[data-ano]').textContent = new Date().getFullYear();
+    var PRECOS_KIT = ${precosKit};
+    // escolher a corrente já marca o kit Signature
+    document.querySelectorAll('input[name="corrente"]').forEach(function (r) {
+      r.addEventListener('change', function () { var k = r.closest('.kit-opcao').querySelector('input[name="kit"]'); if (k) k.checked = true; });
+    });
     var itemGA = { item_id: '${p.id}', item_name: ${JSON.stringify(p.nome)}, item_brand: ${JSON.stringify(LOJA.nome)}, item_category: '${FORMATOS[p.formato]}', price: ${p.preco}, quantity: 1 };
     if (window.risaccaEvento) risaccaEvento('view_item', { currency: 'BRL', value: ${p.preco}, items: [itemGA] });
     // "Adicionar à sacola": usa a mesma sacola da loja (salva no navegador) e abre a sacola na página inicial
@@ -195,14 +202,19 @@ ${escolhaKit}
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-adicionar');
         var marcado = document.querySelector('input[name="kit"]:checked');
-        var kit = marcado && marcado.value ? marcado.value : null;
+        var kit = marcado && marcado.value && PRECOS_KIT[marcado.value] > 0 ? marcado.value : null;
+        var c = document.querySelector('input[name="corrente"]:checked');
+        var corrente = kit === 'signature' && c ? c.value : null;
         var sacola = [];
         try { sacola = JSON.parse(localStorage.getItem('risacca:sacola')) || []; } catch (e) {}
         if (!Array.isArray(sacola)) sacola = [];
-        var item = sacola.find(function (i) { return i && i.id === id && (i.kit || null) === kit; });
-        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push(kit ? { id: id, qtd: 1, kit: kit } : { id: id, qtd: 1 });
+        var item = sacola.find(function (i) { return i && i.id === id && (i.kit || null) === kit && (i.corrente || null) === corrente; });
+        var novo = { id: id, qtd: 1 };
+        if (kit) novo.kit = kit;
+        if (corrente) novo.corrente = corrente;
+        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push(novo);
         try { localStorage.setItem('risacca:sacola', JSON.stringify(sacola)); } catch (e) {}
-        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: ${p.preco} + (kit ? ${kit ? kit.preco : 0} : 0), items: [itemGA] });
+        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: ${p.preco} + (kit ? PRECOS_KIT[kit] : 0), items: [itemGA] });
         setTimeout(function () { location.href = '../index.html?sacola=1'; }, 150);
       });
     });

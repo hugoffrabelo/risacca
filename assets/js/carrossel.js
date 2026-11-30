@@ -12,6 +12,7 @@
     if (!img.dataset.fallback || img.dataset.usandoReserva) return;
     img.dataset.usandoReserva = '1';
     img.src = img.dataset.fallback;
+    if (img.hasAttribute('data-reserva-foto')) return;   // a reserva também é foto: mantém o layout
     img.classList.remove('banner-img--foto');
     // a ilustração tem os óculos à direita: o texto volta para a esquerda
     const conteudo = img.parentElement.querySelector('.banner-content');
