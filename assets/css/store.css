@@ -1404,3 +1404,18 @@ body::-webkit-scrollbar-track,
   .kit-visual { aspect-ratio: 16 / 9; }
   .kits-titulo { font-size: 1.7rem; }
 }
+
+/* banner dos kits: foto clara, texto azul-escuro direto sobre o bege (sem faixa escura) */
+.slider-item .banner-img--kits { object-position: left center; }
+.banner-claro::after { display: none; }
+.banner-claro .banner-subtitle { color: #b8933f; text-shadow: none; }
+.banner-claro .banner-title { color: var(--azul-logo); text-shadow: none; }
+.banner-claro .banner-title .destaque { color: #2823bc; text-shadow: none; }
+.banner-claro .banner-text { color: var(--onyx); text-shadow: none; }
+@media (max-width: 569px) {
+  .slider-item .banner-img--kits { object-position: 18% center; }
+  .slider-item.banner-claro::after {
+    display: block;
+    background: linear-gradient(to top, rgba(251, 248, 243, 0.97) 0%, rgba(251, 248, 243, 0.85) 30%, rgba(251, 248, 243, 0) 52%);
+  }
+}
