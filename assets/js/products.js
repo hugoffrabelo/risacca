@@ -29,7 +29,7 @@
  */
 
 window.LOJA = {
-  nome: 'Azzurra',
+  nome: 'Risacca',
   siteUrl: 'https://hugoffrabelo.github.io/azzurra-oculos/',   // troque pelo seu domínio quando tiver um
   whatsapp: '5500000000000',      // DDI + DDD + número, só dígitos. Troque pelo seu!
   instagram: 'https://instagram.com/',

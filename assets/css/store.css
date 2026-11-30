@@ -1,5 +1,5 @@
 /* =========================================================
- * Azzurra: ajustes sobre o template Anon (style-prefix.css)
+ * Risacca: ajustes sobre o template Anon (style-prefix.css)
  * ========================================================= */
 
 :root {
@@ -298,7 +298,7 @@ a.blog-card:hover .blog-ler { text-decoration: underline; }
 }
 
 /* =========================================================
- * LOGO "Azzurra" na fonte Dubiel
+ * LOGO "Risacca" na fonte Dubiel
  * Coloque o arquivo da fonte em assets/fonts/ com um destes nomes:
  *   Dubiel.woff2  |  Dubiel.woff  |  Dubiel.ttf  |  Dubiel.otf
  * Enquanto o arquivo não existir, o logo usa Playfair Display.
@@ -668,7 +668,7 @@ footer { background: var(--grad-royal-dark); }
   .oferta-destaque .title { font-size: 2.2rem; }
 }
 
-/* "Por que a Azzurra" sozinho, em uma linha */
+/* "Por que a Risacca" sozinho, em uma linha */
 .servicos-faixa { display: block; }
 .servicos-faixa .service-container {
   display: grid;

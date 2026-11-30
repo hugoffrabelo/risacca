@@ -1,4 +1,4 @@
-# Azzurra: loja de óculos de sol
+# Risacca: loja de óculos de sol
 
 Site estático (HTML, CSS e JS) baseado no template [Anon](https://github.com/codewithsadee/anon-ecommerce-website).
 

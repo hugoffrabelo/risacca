@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================
- * Azzurra: lógica da loja (vitrine, filtros, favoritos, sacola)
+ * Risacca: lógica da loja (vitrine, filtros, favoritos, sacola)
  * Os dados vêm de products.js (window.LOJA e window.PRODUTOS).
  * ========================================================= */
 
@@ -29,7 +29,7 @@ const store = {
 
 /* ---------- analytics (só envia se a pessoa aceitou os cookies; ver consentimento.js) ---------- */
 const evento = (nome, dados) => { if (window.azzurraEvento) window.azzurraEvento(nome, dados); };
-const itemGA = (p, qtd = 1) => ({ item_id: p.id, item_name: p.nome, item_brand: 'Azzurra', item_category: FORMATOS[p.formato], price: p.preco, quantity: qtd });
+const itemGA = (p, qtd = 1) => ({ item_id: p.id, item_name: p.nome, item_brand: 'Risacca', item_category: FORMATOS[p.formato], price: p.preco, quantity: qtd });
 
 /* ---------- imagens ---------- */
 const imgCache = {};

@@ -49,7 +49,7 @@
   let foto = null, pontosFoto = null, matrizFoto = null;
   let motor3d = null, carregando3d = null;
 
-  // Mini guia "qual óculos combina com seu rosto" (resumo da matéria do Guia Azzurra)
+  // Mini guia "qual óculos combina com seu rosto" (resumo da matéria do Guia Risacca)
   const ROSTOS = [
     { id: 'redondo', nome: 'Redondo', como: 'Altura e largura parecidas, bochechas cheias, maxilar suave.',
       dica: 'Linhas retas dão estrutura ao rosto.', formatos: ['quadrado', 'wayfarer'] },
@@ -654,7 +654,7 @@
         if (!blob) return;
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `azzurra-${produto.id}.jpg`;
+        a.download = `risacca-${produto.id}.jpg`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }, 'image/jpeg', 0.9);
