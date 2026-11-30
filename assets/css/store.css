@@ -1408,7 +1408,7 @@ body::-webkit-scrollbar-track,
 /* banner dos kits: foto clara, texto azul-escuro direto sobre o bege (sem faixa escura) */
 .slider-item .banner-img--kits { object-position: left center; }
 .banner-claro::after { display: none; }
-.banner-claro .banner-subtitle { color: #b8933f; text-shadow: none; }
+.banner-claro .banner-subtitle { color: #7a5a12; text-shadow: none; letter-spacing: 2px; }
 .banner-claro .banner-title { color: var(--azul-logo); text-shadow: none; }
 .banner-claro .banner-title .destaque { color: #2823bc; text-shadow: none; }
 .banner-claro .banner-text { color: var(--onyx); text-shadow: none; }
