@@ -1156,3 +1156,62 @@ footer { background: var(--grad-royal-dark); }
   50% { box-shadow: 0 0 0 9px rgba(167, 199, 255, 0.15), 0 6px 18px rgba(0, 0, 0, 0.3); transform: scale(1.05); }
 }
 @media (prefers-reduced-motion: reduce) { .provador-guia-btn { animation: none; } }
+
+/* =========================================================
+ * BANNER SEM CAIXA BRANCA
+ * O texto fica direto sobre a foto, em branco, com um degradê escuro
+ * (só atrás do texto) para ficar legível. Vale para celular e computador.
+ * ========================================================= */
+.slider-item.banner-estilo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to left, rgba(8, 14, 40, 0.62) 0%, rgba(8, 14, 40, 0.38) 38%, rgba(8, 14, 40, 0) 62%);
+}
+.banner-estilo .banner-content {
+  z-index: 1;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 0;
+  border-radius: 0;
+}
+.banner-estilo .banner-subtitle,
+.banner-estilo .banner-title,
+.banner-estilo .banner-text {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+.banner-estilo .banner-subtitle { color: rgba(255, 255, 255, 0.85); }
+.banner-estilo .banner-title .destaque {
+  color: #a7c7ff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+
+/* celular: texto embaixo, sobre a foto, com o degradê vindo de baixo */
+@media (max-width: 569px) {
+  .slider-item.banner-estilo {
+    display: block;
+    aspect-ratio: 4 / 5;
+    background: none;
+    border: 0;
+  }
+  .slider-item.banner-estilo .banner-img { height: 100%; aspect-ratio: auto; }
+  .slider-item.banner-estilo::after {
+    background: linear-gradient(to top, rgba(8, 14, 40, 0.78) 0%, rgba(8, 14, 40, 0.45) 32%, rgba(8, 14, 40, 0) 55%);
+  }
+  .banner-estilo .banner-content {
+    position: absolute;
+    top: auto;
+    bottom: 18px;
+    left: 18px;
+    right: 18px;
+    transform: none;
+    padding: 0;
+    background: none;
+  }
+  .banner-estilo .banner-subtitle,
+  .banner-estilo .banner-title,
+  .banner-estilo .banner-text { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 14px rgba(0, 0, 0, 0.3); }
+}
