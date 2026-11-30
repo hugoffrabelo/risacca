@@ -643,8 +643,7 @@ bindAccordions();
 
 /* =========================================================
  * FAVICON: monograma "RC" com a mesma fonte e cor do logo.
- * O R fica levemente por cima do C (da esquerda para a direita),
- * separado por um contorno branco. favicon.svg / PNGs são a versão em arquivo.
+ * O R fica levemente por cima do C (da esquerda para a direita), sem contorno. favicon.svg / PNGs são a versão em arquivo.
  * ========================================================= */
 (function faviconDoLogo() {
   const logo = $('.brand-logo');
@@ -663,7 +662,7 @@ bindAccordions();
     const ctx = c.getContext('2d');
     if (fundo) { ctx.fillStyle = fundo; ctx.fillRect(0, 0, lado, lado); }
     const u = lado / 128;                    // medidas pensadas para 128 px
-    const caixa = (fundo ? 96 : 116) * u;
+    const caixa = (fundo ? 96 : 124) * u;
     let tam = 124 * u;
     const medir = () => {
       ctx.font = `${peso} ${tam}px ${familia}`;
@@ -682,12 +681,10 @@ bindAccordions();
     const xC = x0 + m.wr * (1 - SOBREPOE) + m.k.actualBoundingBoxLeft;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = fundo || '#ffffff';
     ctx.fillStyle = cor;
-    // C primeiro, depois o R por cima; o contorno separa as letras onde se cruzam
-    ctx.lineWidth = 10 * u; ctx.strokeText('C', xC, y); ctx.fillText('C', xC, y);
-    ctx.lineWidth = 8 * u;  ctx.strokeText('R', xR, y); ctx.fillText('R', xR, y);
+    // C primeiro, depois o R por cima (sem contorno)
+    ctx.fillText('C', xC, y);
+    ctx.fillText('R', xR, y);
     return c;
   };
   window.risaccaMonograma = monograma;       // usado também para gerar os ícones em arquivo
