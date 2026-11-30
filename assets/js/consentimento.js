@@ -18,10 +18,22 @@ const ANALYTICS = {
   clarity: ''     // ex.: 'abcd1234ef'
 };
 
+// A loja se chamava Azzurra: copia o que o navegador do visitante guardou com o nome antigo
+// (sacola, favoritos, aviso de cookies, newsletter) para as chaves novas, uma vez só.
 (function () {
-  const CHAVE = 'azzurra:cookies';          // 'aceito' | 'recusado'
+  try {
+    ['sacola', 'favoritos', 'cookies', 'newsletter-visto'].forEach(function (k) {
+      const antiga = localStorage.getItem('azzurra:' + k);
+      if (antiga !== null && localStorage.getItem('risacca:' + k) === null) localStorage.setItem('risacca:' + k, antiga);
+      localStorage.removeItem('azzurra:' + k);
+    });
+  } catch (e) { /* modo privado */ }
+})();
+
+(function () {
+  const CHAVE = 'risacca:cookies';          // 'aceito' | 'recusado'
   const configurado = Object.values(ANALYTICS).some(Boolean);
-  let modoTeste = false;                    // AzzurraCookies.mostrar() exibe o aviso mesmo sem IDs
+  let modoTeste = false;                    // RisaccaCookies.mostrar() exibe o aviso mesmo sem IDs
   const fila = [];                          // eventos que acontecem antes de as ferramentas carregarem
   let carregado = false;
 
@@ -86,10 +98,10 @@ const ANALYTICS = {
   }
 
   /**
-   * Use em qualquer página: azzurraEvento('add_to_cart', { currency: 'BRL', value: 189.9, items: [...] })
+   * Use em qualquer página: risaccaEvento('add_to_cart', { currency: 'BRL', value: 189.9, items: [...] })
    * Se a pessoa não aceitou os cookies (ou nada está configurado), o evento é simplesmente ignorado.
    */
-  window.azzurraEvento = function (nome, dados) {
+  window.risaccaEvento = function (nome, dados) {
     if (!configurado || ler() !== 'aceito') return;
     if (!carregado) { fila.push([nome, dados]); return; }
     enviar(nome, dados);
@@ -143,6 +155,7 @@ const ANALYTICS = {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
-  // para testar o aviso sem configurar IDs: AzzurraCookies.mostrar()
-  window.AzzurraCookies = { mostrar: function () { modoTeste = true; mostrarAviso(); modoTeste = false; } };
+  // para testar o aviso sem configurar IDs: RisaccaCookies.mostrar()
+  window.RisaccaCookies = { mostrar: function () { modoTeste = true; mostrarAviso(); modoTeste = false; } };
+  window.azzurraEvento = window.risaccaEvento; // nome antigo, ainda usado pelo provador.js
 })();

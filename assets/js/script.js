@@ -28,7 +28,9 @@ const store = {
 };
 
 /* ---------- analytics (só envia se a pessoa aceitou os cookies; ver consentimento.js) ---------- */
-const evento = (nome, dados) => { if (window.azzurraEvento) window.azzurraEvento(nome, dados); };
+// provador.js ainda publica o nome antigo (AzzurraProvador); aceita os dois
+const provador = () => window.RisaccaProvador || window.AzzurraProvador;
+const evento = (nome, dados) => { if (window.risaccaEvento) window.risaccaEvento(nome, dados); };
 const itemGA = (p, qtd = 1) => ({ item_id: p.id, item_name: p.nome, item_brand: 'Risacca', item_category: FORMATOS[p.formato], price: p.preco, quantity: qtd });
 
 /* ---------- imagens ---------- */
@@ -102,14 +104,14 @@ function precoBox(p, delFirst) {
 // O que vem do armazenamento do navegador não é confiável: só aceita produtos que existem
 // no catálogo e quantidades inteiras entre 1 e o estoque.
 function sacolaSalva() {
-  const salva = store.get('azzurra:sacola', []);
+  const salva = store.get('risacca:sacola', []);
   if (!Array.isArray(salva)) return [];
   return salva
     .filter(i => i && typeof i.id === 'string' && byId(i.id))
     .map(i => ({ id: i.id, qtd: Math.min(byId(i.id).estoque, Math.max(1, Math.floor(Number(i.qtd)) || 1)) }));
 }
 function favoritosSalvos() {
-  const salvos = store.get('azzurra:favoritos', []);
+  const salvos = store.get('risacca:favoritos', []);
   return Array.isArray(salvos) ? salvos.filter(id => typeof id === 'string' && byId(id)) : [];
 }
 
@@ -287,7 +289,7 @@ function renderGrade() {
 function toggleFav(id) {
   const i = state.favoritos.indexOf(id);
   if (i >= 0) state.favoritos.splice(i, 1); else state.favoritos.push(id);
-  store.set('azzurra:favoritos', state.favoritos);
+  store.set('risacca:favoritos', state.favoritos);
   updateCounts();
   renderGrade();
 }
@@ -299,7 +301,7 @@ const cartEl = $('[data-cart]');
 const overlay = $('[data-overlay]');
 
 function saveCart() {
-  store.set('azzurra:sacola', state.sacola);
+  store.set('risacca:sacola', state.sacola);
   updateCounts();
   renderCart();
 }
@@ -473,7 +475,7 @@ function updateCounts() {
 }
 
 const modal = $('[data-modal]');
-const closeModal = () => { modal.classList.add('closed'); store.set('azzurra:newsletter-visto', true); };
+const closeModal = () => { modal.classList.add('closed'); store.set('risacca:newsletter-visto', true); };
 $('[data-modal-close]').addEventListener('click', closeModal);
 $('[data-modal-overlay]').addEventListener('click', closeModal);
 $('[data-newsletter-form]').addEventListener('submit', e => {
@@ -483,7 +485,7 @@ $('[data-newsletter-form]').addEventListener('submit', e => {
   e.target.innerHTML = '<div class="newsletter-header"><h3 class="newsletter-title">Obrigado!</h3><p class="newsletter-desc">Em breve você recebe seu cupom por e-mail.</p></div>';
   setTimeout(closeModal, 2200);
 });
-if (!store.get('azzurra:newsletter-visto', false)) {
+if (!store.get('risacca:newsletter-visto', false)) {
   setTimeout(() => modal.classList.remove('closed'), 6000);
 }
 
@@ -576,7 +578,7 @@ document.addEventListener('click', e => {
   else if (t.matches('[data-checkout]')) checkout();
   else if (t.matches('[data-provar]')) {
     if (t.hasAttribute('data-close-qv')) closeQuickview();
-    if (window.AzzurraProvador) window.AzzurraProvador.abrir(t.dataset.provar);
+    if (provador()) provador().abrir(t.dataset.provar);
   }
   else if (t.matches('[data-clear-filter]')) aplicarFiltro('');
   else if (t.matches('[data-wish-show]')) {
@@ -638,7 +640,7 @@ bindAccordions();
   if (params.get('sacola') === '1') openCart();
   // ?provar=<id> abre o provador virtual (usado pelas páginas de produto)
   const provar = params.get('provar');
-  if (provar && byId(provar)) window.addEventListener('load', () => window.AzzurraProvador && window.AzzurraProvador.abrir(provar));
+  if (provar && byId(provar)) window.addEventListener('load', () => provador() && provador().abrir(provar));
 })();
 
 /* =========================================================

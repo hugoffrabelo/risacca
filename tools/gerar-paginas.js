@@ -172,22 +172,22 @@ ${JSON.stringify(ld, null, 2).replace(/^/gm, '  ')}
       · <a href="#" data-preferencias-cookies>Preferências de cookies</a></p>
   </footer>
 
-  <script src="../assets/js/consentimento.js"></script>
+  <script src="../assets/js/consentimento.js?v=20261130c"></script>
   <script>
     document.querySelector('[data-ano]').textContent = new Date().getFullYear();
     var itemGA = { item_id: '${p.id}', item_name: ${JSON.stringify(p.nome)}, item_brand: ${JSON.stringify(LOJA.nome)}, item_category: '${FORMATOS[p.formato]}', price: ${p.preco}, quantity: 1 };
-    if (window.azzurraEvento) azzurraEvento('view_item', { currency: 'BRL', value: ${p.preco}, items: [itemGA] });
+    if (window.risaccaEvento) risaccaEvento('view_item', { currency: 'BRL', value: ${p.preco}, items: [itemGA] });
     // "Adicionar à sacola": usa a mesma sacola da loja (salva no navegador) e abre a sacola na página inicial
     document.querySelectorAll('[data-adicionar]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-adicionar');
         var sacola = [];
-        try { sacola = JSON.parse(localStorage.getItem('azzurra:sacola')) || []; } catch (e) {}
+        try { sacola = JSON.parse(localStorage.getItem('risacca:sacola')) || []; } catch (e) {}
         if (!Array.isArray(sacola)) sacola = [];
         var item = sacola.find(function (i) { return i && i.id === id; });
         if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push({ id: id, qtd: 1 });
-        try { localStorage.setItem('azzurra:sacola', JSON.stringify(sacola)); } catch (e) {}
-        if (window.azzurraEvento) azzurraEvento('add_to_cart', { currency: 'BRL', value: ${p.preco}, items: [itemGA] });
+        try { localStorage.setItem('risacca:sacola', JSON.stringify(sacola)); } catch (e) {}
+        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: ${p.preco}, items: [itemGA] });
         setTimeout(function () { location.href = '../index.html?sacola=1'; }, 150);
       });
     });
