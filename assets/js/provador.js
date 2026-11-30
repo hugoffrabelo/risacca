@@ -14,9 +14,8 @@
  * Sem imagem real, usa a ilustração de frente do glasses-art.js.
  *
  * Etapa 2 (3D): com WebGL, o Three.js (vendor/three, também só baixado ao abrir)
- * gira o óculos com a pose da cabeça (matriz do MediaPipe), desenha as hastes até
- * as orelhas e esconde atrás da cabeça o que ficaria escondido. Sem WebGL, ou com
- * a ilustração, continua o desenho 2D.
+ * gira a frente do óculos com a pose da cabeça (matriz do MediaPipe), sem hastes.
+ * Sem WebGL, ou com a ilustração, continua o desenho 2D.
  */
 (function () {
   const BASE = new URL('../', document.currentScript.src);          // .../assets/
@@ -39,8 +38,6 @@
   const THREE_URL = new URL('vendor/three/three.module.min.js', BASE).href;
   // 3D (medidas em "larguras do óculos": 1 = largura total da armação)
   const FOV = 50;                // abertura vertical da câmera virtual, em graus
-  const HASTE = { comp: 0.74, alt: 0.03, esp: 0.018, x: 0.485, desce: -0.12, dobradica: 0.3 };
-  const CABECA = { rx: 0.46, ry: 0.62, rz: 0.7, y: 0.08, z: -0.72 };
 
   let fundo, fctx, convite, modal, video, canvas, ctx, status, lista, btnCamera, btnFoto, inputFoto, btnSalvar, btnSacola;
   let landmarker = null, carregando = null;
@@ -154,44 +151,19 @@
 
     const cena = new T.Scene();
     const camera = new T.PerspectiveCamera(FOV, 1, 1, 10);
-    cena.add(new T.AmbientLight(0xffffff, 1.7));
-    const sol = new T.DirectionalLight(0xffffff, 1.6);
-    sol.position.set(0.3, 1, 0.9);                              // luz vindo de cima, de frente
-    cena.add(sol);
     const grupo = new T.Group();
     cena.add(grupo);
 
-    // frente: plano com a foto recortada do óculos (desenhada por último, sempre na frente)
+    // frente: plano com a foto recortada do óculos
     const matFrente = new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, depthTest: false, depthWrite: false });
     const frente = new T.Mesh(new T.PlaneGeometry(1, 1), matFrente);
     frente.renderOrder = 2;
     grupo.add(frente);
 
-    // hastes: caixas finas da dobradiça até a orelha, na cor da armação
-    const matHaste = new T.MeshStandardMaterial({ color: 0x222222, roughness: 0.5, metalness: 0.15 });
-    const hastes = [-1, 1].map(lado => {
-      const pivo = new T.Group();
-      const haste = new T.Mesh(new T.BoxGeometry(HASTE.esp, HASTE.alt, HASTE.comp), matHaste);
-      haste.position.z = -HASTE.comp / 2;
-      haste.renderOrder = 1;
-      pivo.add(haste);
-      pivo.position.x = lado * HASTE.x;
-      pivo.rotation.x = HASTE.desce;                            // desce um pouco até a orelha
-      grupo.add(pivo);
-      return pivo;
-    });
-
-    // cabeça invisível: não pinta nada, só esconde as hastes que passam atrás dela
-    const cabeca = new T.Mesh(new T.SphereGeometry(1, 32, 20), new T.MeshBasicMaterial({ colorWrite: false }));
-    cabeca.scale.set(CABECA.rx, CABECA.ry, CABECA.rz);
-    cabeca.position.set(0, CABECA.y, CABECA.z);
-    cabeca.renderOrder = 0;
-    grupo.add(cabeca);
-
     let imgAtual = null, textura = null;
     const m4 = new T.Matrix4(), lixo = new T.Vector3(), lixo2 = new T.Vector3();
 
-    function preparar(img, cor) {
+    function preparar(img) {
       if (img === imgAtual) return;
       imgAtual = img;
       if (textura) textura.dispose();
@@ -204,9 +176,6 @@
       const asp = img.height / img.width;
       frente.scale.set(1, asp, 1);
       frente.position.y = asp * (OLHO_ALTURA - 0.5);           // linha dos olhos na origem do grupo
-      // dobradiça a 30% do topo da armação
-      hastes.forEach(h => { h.position.y = asp * (OLHO_ALTURA - HASTE.dobradica); h.position.z = -0.01; });
-      matHaste.color.set(cor || '#222222');
     }
 
     // rotação da cabeça a partir da matriz do MediaPipe (espelhada como a imagem da selfie)
@@ -328,7 +297,7 @@
     if ('filter' in ctx) ctx.filter = `brightness(${brilho.toFixed(3)}) saturate(0.95)`;
     if (em3d) {
       try {
-        motor3d.preparar(oculosImg.img, produto.armacao);
+        motor3d.preparar(oculosImg.img);
         const tela = motor3d.desenhar(w, h, { x: cx, y: cy, larg: lw, q });
         // copia só a região do óculos (a sombra do canvas fica mais leve)
         const r = lw * 1.1;
