@@ -77,8 +77,8 @@
   <link rel="icon" href="../assets/images/icons/favicon-32.png?v=rc2" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../assets/images/icons/apple-touch-icon.png?v=rc2">
   <link rel="stylesheet" href="../assets/css/style-prefix.css">
-  <link rel="stylesheet" href="../assets/css/store.css?v=kits2">
-  <link rel="stylesheet" href="../assets/css/guia.css?v=kits2">
+  <link rel="stylesheet" href="../assets/css/store.css?v=kits3">
+  <link rel="stylesheet" href="../assets/css/guia.css?v=kits3">
   <link rel="preload" href="../assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -197,6 +197,12 @@
   <script>
     document.querySelector('[data-ano]').textContent = new Date().getFullYear();
     var PRECOS_KIT = {"essencial":0,"classica":50,"signature":90,"sport":60};
+    // kit escolhido na página inicial ("Escolher meu óculos") vem marcado
+    try {
+      var pref = JSON.parse(localStorage.getItem('risacca:kit'));
+      var radio = pref && document.querySelector('input[name="kit"][value="' + String(pref).replace(/[^a-z-]/g, '') + '"]');
+      if (radio) radio.checked = true;
+    } catch (e) {}
     // escolher a corrente já marca o kit Signature
     document.querySelectorAll('input[name="corrente"]').forEach(function (r) {
       r.addEventListener('change', function () { var k = r.closest('.kit-opcao').querySelector('input[name="kit"]'); if (k) k.checked = true; });

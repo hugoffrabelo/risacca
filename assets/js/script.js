@@ -513,7 +513,7 @@ function escolhaKit(p, nome) {
   return `<fieldset class="kit-escolha">
     <legend>Escolha o seu kit</legend>
     ${KITS.map((k, n) => `<label class="kit-opcao">
-      <input type="radio" name="kit-${nome}" value="${k.id}" ${n === 0 ? 'checked' : ''}>
+      <input type="radio" name="kit-${nome}" value="${k.id}" ${k.id === (kitPorId(store.get('risacca:kit', null)) ? store.get('risacca:kit', null) : KITS[0].id) ? 'checked' : ''}>
       <span><b>${esc(k.nome)}</b> ${brl(p.preco + k.preco)}${k.selo ? ` <em>${esc(k.selo)}</em>` : ''}
         <small>${esc(k.resumo)}</small>
         ${k.correntes ? `<span class="kit-correntes">${Object.entries(k.correntes).map(([v, t], j) =>
@@ -705,24 +705,48 @@ $('[data-year]').textContent = new Date().getFullYear();
 renderMenus();
 renderVitrines();
 renderGrade();
-// seção "Escolha o seu kit" na página inicial
+// seção "Escolha como o seu óculos chega" na página inicial
 (function renderKits() {
   const el = $('[data-kits]');
   if (!el || !KITS.length) return;
   const preco = PRODUTOS.length ? Math.min(...PRODUTOS.map(p => p.preco)) : 0;
   $$('[data-preco-unico]').forEach(b => { b.textContent = brl(preco); });
-  el.innerHTML = KITS.map(k => `
-    <article class="kit-card${k.id === 'signature' ? ' kit-card--destaque' : ''}">
-      <img class="kit-card-img" src="./assets/images/kits/kit-${k.id}.jpg" alt="Kit ${esc(k.nome)} Risacca" loading="lazy" width="600" height="600" data-sem-foto>
-      ${k.selo ? `<p class="kit-card-selo">${esc(k.selo)}</p>` : ''}
-      <h3 class="kit-card-nome">Kit ${esc(k.nome)}</h3>
-      <p class="kit-card-preco">${k.preco ? `+${brl(k.preco)}` : 'Incluso'}<span> · total ${brl(preco + k.preco)}</span></p>
-      <ul class="kit-card-itens">${k.itens.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    </article>`).join('');
-  // sem a foto do kit ainda: esconde a imagem e o card fica só com o texto
+  el.innerHTML = KITS.map((k, n) => {
+    const base = /^Tudo d[oa] /.test(k.itens[0]) ? k.itens[0] : null;
+    const itens = base ? k.itens.slice(1) : k.itens;
+    return `
+    <article class="kit-card kit-card--${k.id}">
+      <div class="kit-visual" aria-hidden="true">
+        <img class="kit-foto" src="./assets/images/kits/kit-${k.id}.jpg" alt="" loading="lazy" width="600" height="400" data-sem-foto>
+        <div class="kit-caixa"><span class="kit-tampa"><span class="kit-carimbo">RISACCA</span></span><span class="kit-papel"></span><span class="kit-extra"></span></div>
+        ${k.selo ? `<span class="kit-selo">${esc(k.selo)}</span>` : ''}
+      </div>
+      <div class="kit-corpo">
+        <p class="kit-num">0${n + 1} · Kit</p>
+        <h3 class="kit-nome">${esc(k.nome)}</h3>
+        <p class="kit-total">${brl(preco + k.preco)}</p>
+        <p class="kit-mais">${k.preco ? `óculos + ${brl(k.preco)} do kit` : 'o óculos, sem custo a mais'}</p>
+        <p class="kit-resumo">${esc(k.resumo)}</p>
+        ${base ? `<p class="kit-base">${esc(base)}, mais:</p>` : ''}
+        <ul class="kit-itens">${itens.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <button class="kit-cta" data-kit-preferido="${k.id}">Escolher meu óculos <span aria-hidden="true">→</span></button>
+      </div>
+    </article>`;
+  }).join('');
+  // sem a foto do kit ainda: fica a ilustração da caixa
   $$('img[data-sem-foto]', el).forEach(img => {
     const esconder = () => { img.hidden = true; };
     if (img.complete && !img.naturalWidth) esconder(); else img.addEventListener('error', esconder);
+    img.addEventListener('load', () => img.closest('.kit-visual').classList.add('tem-foto'));
+    if (img.complete && img.naturalWidth) img.closest('.kit-visual').classList.add('tem-foto');
+  });
+  // "Escolher meu óculos": guarda o kit para vir marcado no produto e leva até a vitrine
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-kit-preferido]');
+    if (!b) return;
+    store.set('risacca:kit', b.dataset.kitPreferido);
+    evento('select_promotion', { promotion_id: `kit-${b.dataset.kitPreferido}`, promotion_name: `Kit ${b.dataset.kitPreferido}`, creative_slot: 'secao-kits' });
+    $('#produtos').scrollIntoView({ behavior: 'smooth' });
   });
 })();
 renderCart();
