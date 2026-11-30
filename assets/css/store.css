@@ -1410,7 +1410,11 @@ body::-webkit-scrollbar-track,
 .banner-claro::after { display: none; }
 .banner-claro .banner-subtitle { color: #7a5a12; text-shadow: none; letter-spacing: 2px; }
 .banner-claro .banner-title { color: var(--azul-logo); text-shadow: none; }
-.banner-claro .banner-title .destaque { color: #2823bc; text-shadow: none; }
+.banner-claro .banner-title .destaque {   /* igual ao "polarizada" do banner do aviador */
+  color: #a7c7ff;
+  /* sombra um pouco mais forte que no aviador, para destacar no fundo bege */
+  text-shadow: 0 1px 0 rgba(48, 44, 155, 0.95), 0 0 2px rgba(48, 44, 155, 0.9), 0 2px 8px rgba(48, 44, 155, 0.55);
+}
 .banner-claro .banner-text { color: var(--onyx); text-shadow: none; }
 @media (max-width: 569px) {
   .slider-item .banner-img--kits { object-position: 18% center; }
