@@ -96,7 +96,7 @@ ${JSON.stringify(ld, null, 2).replace(/^/gm, '  ')}
   <link rel="icon" href="../assets/images/icons/favicon-32.png?v=rc2" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../assets/images/icons/apple-touch-icon.png?v=rc2">
   <link rel="stylesheet" href="../assets/css/style-prefix.css">
-  <link rel="stylesheet" href="../assets/css/store.css?v=bege1">
+  <link rel="stylesheet" href="../assets/css/store.css?v=logo1">
   <link rel="stylesheet" href="../assets/css/guia.css?v=bege1">
   <link rel="preload" href="../assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -107,7 +107,7 @@ ${JSON.stringify(ld, null, 2).replace(/^/gm, '  ')}
 
   <header class="guia-topo">
     <div class="guia-topo-inner">
-      <a href="../index.html" class="brand-logo">${esc(LOJA.nome)}</a>
+      <a href="../index.html" class="brand-logo"><span class="sr-only">Risacca</span><span class="logo-letras" aria-hidden="true"><span>R</span><span class="l-i">I</span><span class="l-s">S</span><span class="l-a1">A</span><span class="l-c1">C</span><span class="l-c2">C</span><span class="l-a2">A</span></span></a>
       <a href="../index.html?sacola=1" class="guia-topo-link">Sacola →</a>
     </div>
   </header>

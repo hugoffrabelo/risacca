@@ -1226,3 +1226,26 @@ body::-webkit-scrollbar-track,
 .mobile-bottom-navigation,
 .mobile-navigation-menu,
 .sidebar { background: var(--fundo); }
+
+/* =========================================================
+ * LOGO RISACCA estilizado: mesma fonte, letras coladas e levemente
+ * sobrepostas (da esquerda para a direita). Cada letra tem um "recorte"
+ * na cor do fundo que separa as letras onde elas se cruzam.
+ * ========================================================= */
+.brand-logo { letter-spacing: 0; padding-right: 0; }
+.logo-letras { display: inline-flex; align-items: baseline; --recorte: var(--fundo, #fbf8f3); }
+.logo-letras > span {
+  position: relative;
+  text-shadow:
+    0.035em 0 0 var(--recorte), -0.035em 0 0 var(--recorte),
+    0 0.035em 0 var(--recorte), 0 -0.035em 0 var(--recorte),
+    0.025em 0.025em 0 var(--recorte), -0.025em 0.025em 0 var(--recorte),
+    0.025em -0.025em 0 var(--recorte), -0.025em -0.025em 0 var(--recorte);
+}
+.logo-letras > span:first-child { text-shadow: none; }
+.logo-letras .l-i  { margin-left: -0.14em; }   /* I entra no R */
+.logo-letras .l-s  { margin-left: -0.02em; }
+.logo-letras .l-a1 { margin-left: -0.17em; }   /* A entra no S */
+.logo-letras .l-c1 { margin-left: -0.05em; }
+.logo-letras .l-c2 { margin-left: -0.21em; }   /* C sobre o C */
+.logo-letras .l-a2 { margin-left: -0.16em; }   /* A entra no C */
