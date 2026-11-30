@@ -12,6 +12,11 @@
  * Imagem do óculos: usa assets/images/provador/<id>.webp quando o ID está em
  * assets/images/provador/lista.json (gerados por tools/preparar-provador.py).
  * Sem imagem real, usa a ilustração de frente do glasses-art.js.
+ *
+ * Etapa 2 (3D): com WebGL, o Three.js (vendor/three, também só baixado ao abrir)
+ * gira o óculos com a pose da cabeça (matriz do MediaPipe), desenha as hastes até
+ * as orelhas e esconde atrás da cabeça o que ficaria escondido. Sem WebGL, ou com
+ * a ilustração, continua o desenho 2D.
  */
 (function () {
   const BASE = new URL('../', document.currentScript.src);          // .../assets/
@@ -31,6 +36,11 @@
   // altura dos olhos dentro da imagem real (0 = topo da armação, 1 = base)
   const OLHO_ALTURA = 0.42;
   const PASTA_REAL = new URL('images/provador/', BASE).href;
+  const THREE_URL = new URL('vendor/three/three.module.min.js', BASE).href;
+  // 3D (medidas em "larguras do óculos": 1 = largura total da armação)
+  const FOV = 50;                // abertura vertical da câmera virtual, em graus
+  const HASTE = { comp: 0.74, alt: 0.03, esp: 0.018, x: 0.485, desce: -0.12, dobradica: 0.3 };
+  const CABECA = { rx: 0.46, ry: 0.62, rz: 0.7, y: 0.08, z: -0.72 };
 
   let fundo, fctx, convite, modal, video, canvas, ctx, status, lista, btnCamera, btnFoto, inputFoto, btnSalvar, btnSacola;
   let landmarker = null, carregando = null;
@@ -39,7 +49,8 @@
   let adicionado = false;
   let modo = null;               // 'camera' | 'foto'
   let stream = null, loop = null, ultimoTempo = -1;
-  let foto = null, pontosFoto = null;
+  let foto = null, pontosFoto = null, matrizFoto = null;
+  let motor3d = null, carregando3d = null;
 
   // Mini guia "qual óculos combina com seu rosto" (resumo da matéria do Guia Azzurra)
   const ROSTOS = [
@@ -93,6 +104,7 @@
 
   /* ---------- MediaPipe ---------- */
   function iniciarModelo() {
+    iniciar3d();
     if (landmarker) return Promise.resolve(landmarker);
     if (carregando) return carregando;
     mostrarStatus('Carregando o provador… (só na primeira vez)');
@@ -101,7 +113,8 @@
       const opcoes = delegate => ({
         baseOptions: { modelAssetPath: MP + 'face_landmarker.task', delegate },
         runningMode: 'IMAGE',
-        numFaces: 1
+        numFaces: 1,
+        outputFacialTransformationMatrixes: true     // pose 3D da cabeça
       });
       try {
         landmarker = await FaceLandmarker.createFromOptions(arquivos, opcoes('GPU'));
@@ -117,6 +130,108 @@
       throw err;
     });
     return carregando;
+  }
+
+  /* ---------- 3D (Three.js) ---------- */
+  function iniciar3d() {
+    if (!carregando3d) {
+      carregando3d = import(THREE_URL)
+        .then(T => { motor3d = criarMotor(T); if (modo === 'foto') desenharFoto(); return motor3d; })
+        .catch(() => null);                                     // sem 3D: fica o desenho 2D
+    }
+    return carregando3d;
+  }
+
+  function criarMotor(T) {
+    const tela = document.createElement('canvas');
+    let renderer;
+    try {
+      renderer = new T.WebGLRenderer({ canvas: tela, alpha: true, antialias: true, premultipliedAlpha: true });
+    } catch (e) { return null; }
+    renderer.setPixelRatio(1);
+    renderer.setClearColor(0x000000, 0);
+    tela.addEventListener('webglcontextlost', () => { motor3d = null; });
+
+    const cena = new T.Scene();
+    const camera = new T.PerspectiveCamera(FOV, 1, 1, 10);
+    cena.add(new T.AmbientLight(0xffffff, 1.7));
+    const sol = new T.DirectionalLight(0xffffff, 1.6);
+    sol.position.set(0.3, 1, 0.9);                              // luz vindo de cima, de frente
+    cena.add(sol);
+    const grupo = new T.Group();
+    cena.add(grupo);
+
+    // frente: plano com a foto recortada do óculos (desenhada por último, sempre na frente)
+    const matFrente = new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, depthTest: false, depthWrite: false });
+    const frente = new T.Mesh(new T.PlaneGeometry(1, 1), matFrente);
+    frente.renderOrder = 2;
+    grupo.add(frente);
+
+    // hastes: caixas finas da dobradiça até a orelha, na cor da armação
+    const matHaste = new T.MeshStandardMaterial({ color: 0x222222, roughness: 0.5, metalness: 0.15 });
+    const hastes = [-1, 1].map(lado => {
+      const pivo = new T.Group();
+      const haste = new T.Mesh(new T.BoxGeometry(HASTE.esp, HASTE.alt, HASTE.comp), matHaste);
+      haste.position.z = -HASTE.comp / 2;
+      haste.renderOrder = 1;
+      pivo.add(haste);
+      pivo.position.x = lado * HASTE.x;
+      pivo.rotation.x = HASTE.desce;                            // desce um pouco até a orelha
+      grupo.add(pivo);
+      return pivo;
+    });
+
+    // cabeça invisível: não pinta nada, só esconde as hastes que passam atrás dela
+    const cabeca = new T.Mesh(new T.SphereGeometry(1, 32, 20), new T.MeshBasicMaterial({ colorWrite: false }));
+    cabeca.scale.set(CABECA.rx, CABECA.ry, CABECA.rz);
+    cabeca.position.set(0, CABECA.y, CABECA.z);
+    cabeca.renderOrder = 0;
+    grupo.add(cabeca);
+
+    let imgAtual = null, textura = null;
+    const m4 = new T.Matrix4(), lixo = new T.Vector3(), lixo2 = new T.Vector3();
+
+    function preparar(img, cor) {
+      if (img === imgAtual) return;
+      imgAtual = img;
+      if (textura) textura.dispose();
+      textura = new T.Texture(img);
+      textura.colorSpace = T.SRGBColorSpace;
+      textura.anisotropy = 4;
+      textura.needsUpdate = true;
+      matFrente.map = textura;
+      matFrente.needsUpdate = true;
+      const asp = img.height / img.width;
+      frente.scale.set(1, asp, 1);
+      frente.position.y = asp * (OLHO_ALTURA - 0.5);           // linha dos olhos na origem do grupo
+      // dobradiça a 30% do topo da armação
+      hastes.forEach(h => { h.position.y = asp * (OLHO_ALTURA - HASTE.dobradica); h.position.z = -0.01; });
+      matHaste.color.set(cor || '#222222');
+    }
+
+    // rotação da cabeça a partir da matriz do MediaPipe (espelhada como a imagem da selfie)
+    function rotacao(dados, espelhar) {
+      const q = new T.Quaternion();
+      m4.fromArray(dados).decompose(lixo, q, lixo2);
+      if (espelhar) { q.y = -q.y; q.z = -q.z; }
+      return q;
+    }
+
+    function desenhar(w, h, pose) {
+      if (tela.width !== w || tela.height !== h) renderer.setSize(w, h, false);
+      const d = (h / 2) / Math.tan(FOV * Math.PI / 360);       // plano z = 0 coincide com os pixels
+      camera.aspect = w / h;
+      camera.position.set(0, 0, d);
+      camera.near = d / 20; camera.far = d * 4;
+      camera.updateProjectionMatrix();
+      grupo.position.set(pose.x - w / 2, h / 2 - pose.y, 0);
+      grupo.scale.setScalar(pose.larg);
+      grupo.quaternion.copy(pose.q);
+      renderer.render(cena, camera);
+      return tela;
+    }
+
+    return { T, preparar, rotacao, desenhar };
   }
 
   /* ---------- desenho ---------- */
@@ -144,7 +259,16 @@
   }
   let filtros = null;
   function zerarFiltros() {
-    filtros = { x: filtro(), y: filtro(), larg: filtro(0.8, 0.004), ang: filtro(1.5, 0.3), achatar: filtro(0.8, 0.3) };
+    filtros = { x: filtro(), y: filtro(), larg: filtro(0.8, 0.004), ang: filtro(1.5, 0.3), achatar: filtro(0.8, 0.3),
+      q: [0, 1, 2, 3].map(() => filtro(1.5, 0.3)), qAnt: null };
+  }
+  // suaviza a rotação 3D componente a componente (sem trocar de "lado" do quaternion)
+  function filtrarRotacao(q, t) {
+    const a = filtros.qAnt;
+    if (a && a.x * q.x + a.y * q.y + a.z * q.z + a.w * q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+    q.set(filtros.q[0](q.x, t), filtros.q[1](q.y, t), filtros.q[2](q.z, t), filtros.q[3](q.w, t)).normalize();
+    filtros.qAnt = q.clone();
+    return q;
   }
 
   const ponto = (p, w, h, espelhar) => ({ x: (espelhar ? 1 - p.x : p.x) * w, y: p.y * h, z: p.z * w });
@@ -166,7 +290,7 @@
     } catch (e) { /* sem acesso aos pixels: mantém o brilho */ }
   }
 
-  function desenharOculos(pts, w, h, espelhar, suavizar) {
+  function desenharOculos(pts, w, h, espelhar, suavizar, matriz) {
     if (!pts || !oculosImg) return;
     let a = centroOlho(pts, OLHO_A, w, h, espelhar);
     let b = centroOlho(pts, OLHO_B, w, h, espelhar);
@@ -182,9 +306,12 @@
     let ang = Math.atan2(b.y - a.y, b.x - a.x);
     let larg = rosto3d;
     let achatar = Math.max(0.55, rosto2d / rosto3d);
+    const em3d = !!(motor3d && matriz && oculosImg.real);
+    let q = em3d ? motor3d.rotacao(matriz.data, espelhar) : null;
     if (suavizar) {
       if (!filtros) zerarFiltros();
       const t = performance.now();
+      if (q) q = filtrarRotacao(q, t);
       cx = filtros.x(cx, t); cy = filtros.y(cy, t); larg = filtros.larg(larg, t);
       ang = filtros.ang(ang, t); achatar = filtros.achatar(achatar, t);
       if (++quadros % 8 === 1) medirLuz(cx, cy, larg * 0.5);
@@ -199,6 +326,21 @@
     ctx.shadowBlur = lw * 0.025;
     ctx.shadowOffsetY = lw * 0.022;
     if ('filter' in ctx) ctx.filter = `brightness(${brilho.toFixed(3)}) saturate(0.95)`;
+    if (em3d) {
+      try {
+        motor3d.preparar(oculosImg.img, produto.armacao);
+        const tela = motor3d.desenhar(w, h, { x: cx, y: cy, larg: lw, q });
+        // copia só a região do óculos (a sombra do canvas fica mais leve)
+        const r = lw * 1.1;
+        const x0 = Math.max(0, Math.floor(cx - r)), y0 = Math.max(0, Math.floor(cy - r));
+        const x1 = Math.min(w, Math.ceil(cx + r)), y1 = Math.min(h, Math.ceil(cy + r));
+        if (x1 > x0 && y1 > y0) ctx.drawImage(tela, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+        ctx.restore();
+        return;
+      } catch (e) {
+        motor3d = null;                                         // falhou: volta para o 2D
+      }
+    }
     ctx.translate(cx, cy);
     ctx.rotate(ang);
     ctx.scale(achatar, 1);
@@ -258,7 +400,8 @@
       ultimoTempo = agora;
       const r = landmarker.detectForVideo(video, agora);
       const pts = r.faceLandmarks && r.faceLandmarks[0];
-      if (pts) { desenharOculos(pts, w, h, true, true); enquadrar(pts); esconderStatus(); }
+      const matriz = r.facialTransformationMatrixes && r.facialTransformationMatrixes[0];
+      if (pts) { desenharOculos(pts, w, h, true, true, matriz); enquadrar(pts); esconderStatus(); }
       else { zerarFiltros(); mostrarStatus('Posicione o rosto de frente para a câmera'); }
       pintarFundo();
     }
@@ -272,7 +415,7 @@
     const w = Math.round(foto.width * s), h = Math.round(foto.height * s);
     canvas.width = w; canvas.height = h;
     ctx.drawImage(foto, 0, 0, w, h);
-    desenharOculos(pontosFoto, w, h, false, false);
+    desenharOculos(pontosFoto, w, h, false, false, matrizFoto);
     pintarFundo();
   }
 
@@ -333,13 +476,14 @@
     img.onload = async () => {
       URL.revokeObjectURL(url);
       foto = img;
-      pontosFoto = null;
+      pontosFoto = null; matrizFoto = null;
       desenharFoto();
       try {
         const lm = await iniciarModelo();
         await lm.setOptions({ runningMode: 'IMAGE' });
         const r = lm.detect(img);
         pontosFoto = r.faceLandmarks && r.faceLandmarks[0];
+        matrizFoto = r.facialTransformationMatrixes && r.facialTransformationMatrixes[0];
         desenharFoto();
         if (pontosFoto) esconderStatus();
         else mostrarStatus('Não encontramos um rosto nesta foto. Tente uma foto de frente, com o rosto bem iluminado.');
@@ -602,5 +746,6 @@
     document.body.classList.remove('no-scroll');
   }
 
-  window.AzzurraProvador = { abrir, fechar };
+  // em3d: diz se o desenho 3D está ativo (útil para testes)
+  window.AzzurraProvador = { abrir, fechar, em3d: () => !!motor3d };
 })();
