@@ -77,8 +77,8 @@
   <link rel="icon" href="../assets/images/icons/favicon-32.png?v=rc2" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../assets/images/icons/apple-touch-icon.png?v=rc2">
   <link rel="stylesheet" href="../assets/css/style-prefix.css">
-  <link rel="stylesheet" href="../assets/css/store.css?v=logo1">
-  <link rel="stylesheet" href="../assets/css/guia.css?v=bege1">
+  <link rel="stylesheet" href="../assets/css/store.css?v=kits1">
+  <link rel="stylesheet" href="../assets/css/guia.css?v=kits1">
   <link rel="preload" href="../assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -125,6 +125,15 @@
           <li><span>Disponibilidade</span><b>Em estoque</b></li>
         </ul>
 
+
+        <fieldset class="kit-escolha">
+          <legend>Como você quer levar?</legend>
+          <label class="kit-opcao"><input type="radio" name="kit" value="" checked>
+            <span><b>Só o óculos</b> R$ 199,90</span></label>
+          <label class="kit-opcao"><input type="radio" name="kit" value="signature">
+            <span><b>Com o Kit Signature</b> R$ 258,90 <em>economize R$ 19,00</em>
+            <small>+ Corrente de pérolas · Spray limpa-lentes 25 ml · Cartão escrito à mão</small></span></label>
+        </fieldset>
         <div class="produto-acoes">
           <button class="produto-btn" data-adicionar="oversized-tartaruga" >Adicionar à sacola</button>
           <a class="produto-btn produto-btn--provar" href="../index.html?provar=oversized-tartaruga">Experimentar no rosto</a>
@@ -180,13 +189,15 @@
     document.querySelectorAll('[data-adicionar]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-adicionar');
+        var marcado = document.querySelector('input[name="kit"]:checked');
+        var kit = marcado && marcado.value ? marcado.value : null;
         var sacola = [];
         try { sacola = JSON.parse(localStorage.getItem('risacca:sacola')) || []; } catch (e) {}
         if (!Array.isArray(sacola)) sacola = [];
-        var item = sacola.find(function (i) { return i && i.id === id; });
-        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push({ id: id, qtd: 1 });
+        var item = sacola.find(function (i) { return i && i.id === id && (i.kit || null) === kit; });
+        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push(kit ? { id: id, qtd: 1, kit: kit } : { id: id, qtd: 1 });
         try { localStorage.setItem('risacca:sacola', JSON.stringify(sacola)); } catch (e) {}
-        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: 199.9, items: [itemGA] });
+        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: 199.9 + (kit ? 59 : 0), items: [itemGA] });
         setTimeout(function () { location.href = '../index.html?sacola=1'; }, 150);
       });
     });

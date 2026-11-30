@@ -19,6 +19,11 @@ const PUBLICOS = { masculino: 'Masculino', feminino: 'Feminino', unissex: 'Uniss
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byId = id => PRODUTOS.find(p => p.id === id);
+// kit da linha do óculos (products.js); null se não houver
+const kitDe = p => (window.kitDoProduto ? window.kitDoProduto(p) : null);
+// kit escolhido num item da sacola, só se ainda for o kit válido daquele óculos
+const kitDoItem = i => { const k = kitDe(byId(i.id)); return k && i.kit === k.id ? k : null; };
+const precoItem = i => (byId(i.id)?.preco || 0) + (kitDoItem(i)?.preco || 0);
 const desconto = p => p.precoAntigo ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0;
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -108,7 +113,11 @@ function sacolaSalva() {
   if (!Array.isArray(salva)) return [];
   return salva
     .filter(i => i && typeof i.id === 'string' && byId(i.id))
-    .map(i => ({ id: i.id, qtd: Math.min(byId(i.id).estoque, Math.max(1, Math.floor(Number(i.qtd)) || 1)) }));
+    .map(i => {
+      const item = { id: i.id, qtd: Math.min(byId(i.id).estoque, Math.max(1, Math.floor(Number(i.qtd)) || 1)) };
+      if (typeof i.kit === 'string' && kitDoItem({ id: i.id, kit: i.kit })) item.kit = i.kit;
+      return item;
+    });
 }
 function favoritosSalvos() {
   const salvos = store.get('risacca:favoritos', []);
@@ -119,7 +128,7 @@ const state = {
   filtro: null,          // { chave, valor }
   busca: '',
   ordem: 'relevancia',
-  sacola: sacolaSalva(),          // [{ id, qtd }]
+  sacola: sacolaSalva(),          // [{ id, qtd, kit? }]
   favoritos: favoritosSalvos()
 };
 
@@ -306,27 +315,50 @@ function saveCart() {
   renderCart();
 }
 
-function addToCart(id, qtd = 1) {
+// o mesmo óculos pode estar na sacola sozinho e com kit (linhas separadas)
+const mesmoItem = (i, id, kit) => i.id === id && (i.kit || null) === (kit || null);
+const qtdDoOculos = id => state.sacola.filter(i => i.id === id).reduce((s, i) => s + i.qtd, 0);
+
+function addToCart(id, qtd = 1, kit = null) {
   const p = byId(id);
   if (!p) return;
-  const item = state.sacola.find(i => i.id === id);
-  const atual = item ? item.qtd : 0;
-  const nova = Math.min(p.estoque, atual + qtd);
-  if (item) item.qtd = nova; else state.sacola.push({ id, qtd: nova });
+  if (kit && !(kitDe(p) && kitDe(p).id === kit)) kit = null;
+  const item = state.sacola.find(i => mesmoItem(i, id, kit));
+  const livre = p.estoque - qtdDoOculos(id);
+  const soma = Math.min(livre, qtd);
+  if (soma > 0) {
+    if (item) item.qtd += soma; else state.sacola.push(kit ? { id, qtd: soma, kit } : { id, qtd: soma });
+  }
   saveCart();
   showToast(p);
-  evento('add_to_cart', { currency: 'BRL', value: p.preco * qtd, items: [itemGA(p, qtd)] });
+  const valor = (p.preco + (kit ? kitDe(p).preco : 0)) * qtd;
+  evento('add_to_cart', { currency: 'BRL', value: valor, items: [itemGA(p, qtd)] });
 }
 
-function setQty(id, qtd) {
-  const p = byId(id);
-  const antes = state.sacola.find(i => i.id === id)?.qtd || 0;
-  if (qtd <= 0) state.sacola = state.sacola.filter(i => i.id !== id);
-  else state.sacola.find(i => i.id === id).qtd = Math.min(p.estoque, qtd);
-  const depois = state.sacola.find(i => i.id === id)?.qtd || 0;
+function setQty(idx, qtd) {
+  const item = state.sacola[idx];
+  if (!item) return;
+  const p = byId(item.id);
+  const antes = item.qtd;
+  if (qtd <= 0) state.sacola.splice(idx, 1);
+  else item.qtd = Math.min(p.estoque - (qtdDoOculos(item.id) - antes), qtd);
+  const depois = qtd <= 0 ? 0 : item.qtd;
   const dif = depois - antes;
-  if (dif < 0) evento('remove_from_cart', { currency: 'BRL', value: p.preco * -dif, items: [itemGA(p, -dif)] });
-  else if (dif > 0) evento('add_to_cart', { currency: 'BRL', value: p.preco * dif, items: [itemGA(p, dif)] });
+  const unit = precoItem(item);
+  if (dif < 0) evento('remove_from_cart', { currency: 'BRL', value: unit * -dif, items: [itemGA(p, -dif)] });
+  else if (dif > 0) evento('add_to_cart', { currency: 'BRL', value: unit * dif, items: [itemGA(p, dif)] });
+  saveCart();
+}
+
+// "Levar com o kit": transforma o item avulso em item com kit (junta se já existir)
+function colocarKit(idx) {
+  const item = state.sacola[idx];
+  const k = item && kitDe(byId(item.id));
+  if (!k || item.kit) return;
+  const outro = state.sacola.find(i => mesmoItem(i, item.id, k.id));
+  if (outro) { outro.qtd += item.qtd; state.sacola.splice(idx, 1); }
+  else item.kit = k.id;
+  evento('add_to_cart', { currency: 'BRL', value: k.preco * item.qtd, items: [{ item_id: k.id, item_name: k.nome, item_category: 'Kit', price: k.preco, quantity: item.qtd }] });
   saveCart();
 }
 
@@ -346,7 +378,7 @@ document.addEventListener('click', e => {
 });
 
 function cartTotal() {
-  return state.sacola.reduce((s, i) => s + (byId(i.id)?.preco || 0) * i.qtd, 0);
+  return state.sacola.reduce((s, i) => s + precoItem(i) * i.qtd, 0);
 }
 
 function renderCart() {
@@ -361,21 +393,28 @@ function renderCart() {
 
   $('[data-cart-items]').innerHTML = state.sacola.length === 0
     ? `<li class="cart-empty"><ion-icon name="bag-handle-outline"></ion-icon><p>Sua sacola está vazia.</p></li>`
-    : state.sacola.map(i => {
+    : state.sacola.map((i, idx) => {
       const p = byId(i.id);
+      const k = kitDoItem(i), oferta = !k && kitDe(p);
       return `
         <li class="cart-item">
           <img src="${imagem(p)}" alt="" width="72" height="72">
           <div class="cart-item-info">
-            <p class="cart-item-name">${esc(p.nome)}</p>
-            <p class="cart-item-price">${brl(p.preco)}</p>
+            <p class="cart-item-name">${esc(p.nome)}${k ? ` <span class="cart-kit-nome">+ ${esc(k.nome)}</span>` : ''}</p>
+            ${k ? `<p class="cart-kit-itens">${k.itens.map(esc).join(' · ')}</p>` : ''}
+            <p class="cart-item-price">${brl(precoItem(i))}</p>
             <div class="qty">
-              <button data-qty="${p.id}" data-delta="-1" aria-label="Diminuir">−</button>
+              <button data-qty="${idx}" data-delta="-1" aria-label="Diminuir">−</button>
               <span>${i.qtd}</span>
-              <button data-qty="${p.id}" data-delta="1" aria-label="Aumentar" ${i.qtd >= p.estoque ? 'disabled' : ''}>+</button>
+              <button data-qty="${idx}" data-delta="1" aria-label="Aumentar" ${qtdDoOculos(i.id) >= p.estoque ? 'disabled' : ''}>+</button>
             </div>
+            ${oferta ? `<button class="cart-kit-oferta" data-por-kit="${idx}">
+              <ion-icon name="sparkles-outline"></ion-icon>
+              <span>Levar com o <b>${esc(oferta.nome)}</b> por +${brl(oferta.preco)}
+              <small>${oferta.itens.map(esc).join(' · ')} · economize ${brl(oferta.avulso - oferta.preco)}</small></span>
+            </button>` : ''}
           </div>
-          <button class="cart-remove" data-remove="${p.id}" aria-label="Remover"><ion-icon name="trash-outline"></ion-icon></button>
+          <button class="cart-remove" data-remove="${idx}" aria-label="Remover"><ion-icon name="trash-outline"></ion-icon></button>
         </li>`;
     }).join('');
 
@@ -398,8 +437,10 @@ function checkout() {
   if (!state.sacola.length) return;
   const total = cartTotal();
   const linhas = state.sacola.map(i => {
-    const p = byId(i.id);
-    return `• ${i.qtd}x ${p.nome}: ${brl(p.preco * i.qtd)}`;
+    const p = byId(i.id), k = kitDoItem(i);
+    return k
+      ? `• ${i.qtd}x ${p.nome} + ${k.nome} (${k.itens.join(', ')}): ${brl(precoItem(i) * i.qtd)}`
+      : `• ${i.qtd}x ${p.nome}: ${brl(p.preco * i.qtd)}`;
   });
   const msg = [
     `Olá! Quero fazer este pedido na ${LOJA.nome}:`,
@@ -442,7 +483,8 @@ function openQuickview(id) {
           <li><ion-icon name="cube-outline"></ion-icon> ${p.estoque > 0 ? `${p.estoque} em estoque` : 'Esgotado'}</li>
           <li><ion-icon name="shield-checkmark-outline"></ion-icon> Acompanha estojo e flanela</li>
         </ul>
-        <button class="add-cart-btn" data-add="${p.id}" data-close-qv ${p.estoque ? '' : 'disabled'}>adicionar à sacola</button>
+        ${escolhaKit(p, 'qv')}
+        <button class="add-cart-btn" data-add="${p.id}" data-kit-de="qv" data-close-qv ${p.estoque ? '' : 'disabled'}>adicionar à sacola</button>
         <button class="provador-btn provador-btn--claro qv-provar" data-provar="${p.id}" data-close-qv>Experimentar no rosto</button>
       </div>
     </div>`;
@@ -450,6 +492,24 @@ function openQuickview(id) {
   evento('view_item', { currency: 'BRL', value: p.preco, items: [itemGA(p)] });
   document.body.classList.add('no-scroll');
 }
+// Escolha "Só o óculos" / "Com o kit" (o óculos sozinho vem marcado: o kit é opcional)
+function escolhaKit(p, nome) {
+  const k = kitDe(p);
+  if (!k || !p.estoque) return '';
+  return `<fieldset class="kit-escolha">
+    <legend>Como você quer levar?</legend>
+    <label class="kit-opcao"><input type="radio" name="kit-${nome}" value="" checked>
+      <span><b>Só o óculos</b> ${brl(p.preco)}</span></label>
+    <label class="kit-opcao"><input type="radio" name="kit-${nome}" value="${k.id}">
+      <span><b>Com o ${esc(k.nome)}</b> ${brl(p.preco + k.preco)} <em>economize ${brl(k.avulso - k.preco)}</em>
+      <small>+ ${k.itens.map(esc).join(' · ')}</small></span></label>
+  </fieldset>`;
+}
+function kitEscolhido(nome) {
+  const r = document.querySelector(`input[name="kit-${nome}"]:checked`);
+  return r && r.value ? r.value : null;
+}
+
 function closeQuickview() {
   qv.hidden = true;
   document.body.classList.remove('no-scroll');
@@ -553,7 +613,7 @@ function aplicarFiltro(str) {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-filter],[data-add],[data-fav],[data-quickview-open],[data-quickview-close],[data-cart-open],[data-cart-close],[data-qty],[data-remove],[data-checkout],[data-clear-filter],[data-wish-show],[data-provar]');
+  const t = e.target.closest('[data-filter],[data-add],[data-fav],[data-quickview-open],[data-quickview-close],[data-cart-open],[data-cart-close],[data-qty],[data-remove],[data-por-kit],[data-checkout],[data-clear-filter],[data-wish-show],[data-provar]');
   if (!t) return;
 
   if (t.matches('[data-filter]')) {
@@ -562,7 +622,7 @@ document.addEventListener('click', e => {
     else { e.preventDefault(); $('#produtos').scrollIntoView({ behavior: 'smooth' }); }
   }
   else if (t.matches('[data-add]')) {
-    addToCart(t.dataset.add);
+    addToCart(t.dataset.add, 1, t.dataset.kitDe ? kitEscolhido(t.dataset.kitDe) : null);
     if (t.hasAttribute('data-close-qv')) closeQuickview();
   }
   else if (t.matches('[data-fav]')) toggleFav(t.dataset.fav);
@@ -571,10 +631,12 @@ document.addEventListener('click', e => {
   else if (t.matches('[data-cart-open]')) { e.preventDefault(); toast.classList.add('closed'); closeMobileMenus(); openCart(); }
   else if (t.matches('[data-cart-close]')) closeCart();
   else if (t.matches('[data-qty]')) {
-    const item = state.sacola.find(i => i.id === t.dataset.qty);
-    setQty(t.dataset.qty, item.qtd + Number(t.dataset.delta));
+    const idx = Number(t.dataset.qty);
+    const item = state.sacola[idx];
+    if (item) setQty(idx, item.qtd + Number(t.dataset.delta));
   }
-  else if (t.matches('[data-remove]')) setQty(t.dataset.remove, 0);
+  else if (t.matches('[data-remove]')) setQty(Number(t.dataset.remove), 0);
+  else if (t.matches('[data-por-kit]')) colocarKit(Number(t.dataset.porKit));
   else if (t.matches('[data-checkout]')) checkout();
   else if (t.matches('[data-provar]')) {
     if (t.hasAttribute('data-close-qv')) closeQuickview();

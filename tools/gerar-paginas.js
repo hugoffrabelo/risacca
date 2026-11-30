@@ -11,6 +11,7 @@ const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(raiz, 'assets/js/products.js'), 'utf8'), ctx);
 const LOJA = ctx.window.LOJA;
 const PRODUTOS = ctx.window.PRODUTOS;
+const kitDe = p => (ctx.window.kitDoProduto ? ctx.window.kitDoProduto(p) : null);
 const SITE = LOJA.siteUrl.replace(/\/?$/, '/');
 
 const FORMATOS = {
@@ -66,6 +67,17 @@ function pagina(p) {
     ]
   };
 
+  const kit = p.estoque > 0 ? kitDe(p) : null;
+  // escolha "Só o óculos" / "Com o kit" (o óculos sozinho vem marcado: o kit é opcional)
+  const escolhaKit = !kit ? '' : `
+        <fieldset class="kit-escolha">
+          <legend>Como você quer levar?</legend>
+          <label class="kit-opcao"><input type="radio" name="kit" value="" checked>
+            <span><b>Só o óculos</b> ${brl(p.preco)}</span></label>
+          <label class="kit-opcao"><input type="radio" name="kit" value="${kit.id}">
+            <span><b>Com o ${esc(kit.nome)}</b> ${brl(p.preco + kit.preco)} <em>economize ${brl(kit.avulso - kit.preco)}</em>
+            <small>+ ${kit.itens.map(esc).join(' · ')}</small></span></label>
+        </fieldset>`;
   const msgWhats = encodeURIComponent(`Olá! Tenho interesse no ${p.nome} (${brl(p.preco)}). Ainda está disponível?`);
 
   return `<!DOCTYPE html>
@@ -96,8 +108,8 @@ ${JSON.stringify(ld, null, 2).replace(/^/gm, '  ')}
   <link rel="icon" href="../assets/images/icons/favicon-32.png?v=rc2" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../assets/images/icons/apple-touch-icon.png?v=rc2">
   <link rel="stylesheet" href="../assets/css/style-prefix.css">
-  <link rel="stylesheet" href="../assets/css/store.css?v=logo1">
-  <link rel="stylesheet" href="../assets/css/guia.css?v=bege1">
+  <link rel="stylesheet" href="../assets/css/store.css?v=kits1">
+  <link rel="stylesheet" href="../assets/css/guia.css?v=kits1">
   <link rel="preload" href="../assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -144,6 +156,7 @@ ${JSON.stringify(ld, null, 2).replace(/^/gm, '  ')}
           <li><span>Disponibilidade</span><b>${p.estoque > 0 ? 'Em estoque' : 'Esgotado'}</b></li>
         </ul>
 
+${escolhaKit}
         <div class="produto-acoes">
           <button class="produto-btn" data-adicionar="${p.id}" ${p.estoque > 0 ? '' : 'disabled'}>Adicionar à sacola</button>
           <a class="produto-btn produto-btn--provar" href="../index.html?provar=${p.id}">Experimentar no rosto</a>
@@ -181,13 +194,15 @@ ${JSON.stringify(ld, null, 2).replace(/^/gm, '  ')}
     document.querySelectorAll('[data-adicionar]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-adicionar');
+        var marcado = document.querySelector('input[name="kit"]:checked');
+        var kit = marcado && marcado.value ? marcado.value : null;
         var sacola = [];
         try { sacola = JSON.parse(localStorage.getItem('risacca:sacola')) || []; } catch (e) {}
         if (!Array.isArray(sacola)) sacola = [];
-        var item = sacola.find(function (i) { return i && i.id === id; });
-        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push({ id: id, qtd: 1 });
+        var item = sacola.find(function (i) { return i && i.id === id && (i.kit || null) === kit; });
+        if (item) item.qtd = (Number(item.qtd) || 0) + 1; else sacola.push(kit ? { id: id, qtd: 1, kit: kit } : { id: id, qtd: 1 });
         try { localStorage.setItem('risacca:sacola', JSON.stringify(sacola)); } catch (e) {}
-        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: ${p.preco}, items: [itemGA] });
+        if (window.risaccaEvento) risaccaEvento('add_to_cart', { currency: 'BRL', value: ${p.preco} + (kit ? ${kit ? kit.preco : 0} : 0), items: [itemGA] });
         setTimeout(function () { location.href = '../index.html?sacola=1'; }, 150);
       });
     });
